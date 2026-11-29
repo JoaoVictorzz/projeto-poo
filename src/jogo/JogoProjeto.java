@@ -15,6 +15,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 
 public class JogoProjeto extends Jogo {
@@ -45,10 +46,12 @@ public class JogoProjeto extends Jogo {
     private static final long COOLDOWN_TIRO_NAVE = 500_000_000L;
 
     private int framesDesdeUltimoSpawn = 0;
+    private final Random random = new Random();
 
     private final List<Projetil> projeteisJogador = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
     private List<PowerUp> powerUps = new ArrayList<>();
+
     @Override
     public void inicializar(int largura, int altura) {
         super.inicializar(largura, altura);
@@ -96,11 +99,15 @@ public class JogoProjeto extends Jogo {
         for (Inimigo inimigo : inimigos) {
             inimigo.mover();
         }
+
         for(PowerUp p : powerUps) {
-            if(p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo())){
+            p.mover();
+
+            if(p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo()) && nave.getVida() < 3){
                 p.coletar(nave);
             }
         }
+
         removerObjetosInativos(powerUps);
         verificarAtaqueInimigoPorColisao();
 
@@ -161,11 +168,15 @@ public class JogoProjeto extends Jogo {
         }
 
         for (Inimigo inimigo : inimigos) {
-            inimigo.desenhar(g);
+            if (inimigo.isAtivo()) {
+                inimigo.desenhar(g);
+            }
         }
-        for(PowerUp p : powerUps){
+
+        for (PowerUp p : powerUps){
             p.desenhar(g);
         }
+
         if (estado == EstadosDoJogo.PAUSADO) {
             telaPausa.desenhar(g, getLargura(), getAltura(), pontuacao);
             return;
@@ -323,10 +334,11 @@ public class JogoProjeto extends Jogo {
                         inimigo.receberDano();
                         if (!inimigo.isAtivo()) {
                             pontuacao += inimigo.getPontos();
-                            powerUps.add(new PowerUpVida(
-                                    inimigo.getRetangulo().x,
-                                    inimigo.getRetangulo().y
-                            ));
+                            Rectangle r = inimigo.getRetangulo();
+                            PowerUp powerUp = criarPowerUpAleatorio(r.x, r.y);
+                            if (powerUp != null) {
+                                powerUps.add(powerUp);
+                            }
                         }
                         p.marcarColidiu();
                         break;
@@ -386,6 +398,17 @@ public class JogoProjeto extends Jogo {
         instanteUltimoDanoRecebidoPorColisao = 0;
         instanteUltimoDisparo = 0;
         controles.reiniciar();
+    }
+
+    private PowerUp criarPowerUpAleatorio(int x, int y) {
+        if (random.nextInt(100) >= 30) {
+            return null;
+        }
+
+        return switch (random.nextInt(1)) {
+            case 0 -> new PowerUpVida(x, y);
+            default -> throw new IllegalStateException();
+        };
     }
 
 }

@@ -80,8 +80,11 @@ public class Nave implements ObjetoJogo{
     public void receberDano() {
         vida -= 1;
     }
+
     public void ganharVida(){
-        vida += 1;
+        if (vida < 3) {
+            vida += 1;
+        }
     }
     //Retornam respectivamente as posições x e y do centro da nave
     public double getCentroX() {

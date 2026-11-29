@@ -12,7 +12,8 @@ public abstract class PowerUp implements ObjetoJogo{
     protected double posicaoX,posicaoY;
     protected int largura, altura;
     private boolean ativo = true;
-    private BufferedImage imagem;
+    private static final int VELOCIDADE = 5;
+    private final BufferedImage imagem;
 
     public PowerUp(double posicaoX, double posicaoY, int largura, int altura, String caminhoImagem){
         this.posicaoX = posicaoX;
@@ -49,5 +50,9 @@ public abstract class PowerUp implements ObjetoJogo{
     @Override
     public boolean isAtivo(){
     return ativo;
+    }
+
+    public void mover() {
+        posicaoY += VELOCIDADE;
     }
 }

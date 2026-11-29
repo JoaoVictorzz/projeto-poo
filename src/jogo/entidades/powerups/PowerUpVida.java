@@ -4,8 +4,8 @@ import jogo.entidades.Nave;
 
 
 public class PowerUpVida extends PowerUp {
-    private static final int Largura = 28;
-    private static final int Altura = 28;
+    private static final int Largura = 50;
+    private static final int Altura = 50;
     private static final String CAMINHO_IMAGEM = "/imagenspowerups/Vida.png";
 
     public PowerUpVida(double posicaoX, double posicaoY) {
