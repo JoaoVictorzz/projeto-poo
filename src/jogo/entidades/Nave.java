@@ -16,6 +16,12 @@ public class Nave implements ObjetoJogo{
     private int vida;
     private boolean vivo;
     private double rotacao;
+    private double velocidadeAtual = VELOCIDADE;
+    private long instanteVelocidadeAtual;
+    private long instanteTiroDuploAtivado;
+    private static final long DURACAO_POWERUP_VELOCIDADE = 8_000_000_000L;
+    private static final long DURACAO_TIRO_DUPLO = 10_000_000_000L;
+    private boolean tiroDuploAtivo = false;
 
     public Nave(double posicaoX, double posicaoY) {
         this.posicaoX = posicaoX;
@@ -57,8 +63,8 @@ public class Nave implements ObjetoJogo{
     // Move a nave na direção indicada (-1, 0 ou 1 por eixo) e a mantém dentro da tela.
     // larguraTela e alturaTela são o tamanho atual da área de jogo.
     public void mover(int direcaoX, int direcaoY, int larguraTela, int alturaTela) {
-        posicaoX += direcaoX * VELOCIDADE;
-        posicaoY += direcaoY * VELOCIDADE;
+        posicaoX += direcaoX * velocidadeAtual;
+        posicaoY += direcaoY * velocidadeAtual;
 
         posicaoX = Math.max(0, Math.min(posicaoX, larguraTela - LARGURA));
         posicaoY = Math.max(0, Math.min(posicaoY, alturaTela - ALTURA));
@@ -82,10 +88,33 @@ public class Nave implements ObjetoJogo{
     }
 
     public void ganharVida(){
-        if (vida < 3) {
+        if (vida < VIDA_INICIAL) {
             vida += 1;
         }
     }
+
+    public void aumentarVelocidade() {
+        this.velocidadeAtual *= 1.5;
+        instanteVelocidadeAtual = System.nanoTime();
+    }
+
+    public void ativarTiroDuplo() {
+        tiroDuploAtivo = true;
+        instanteTiroDuploAtivado = System.nanoTime();
+    }
+
+    public void atualizarPowerUps() {
+        long agora = System.nanoTime();
+
+        if(agora - instanteVelocidadeAtual >= DURACAO_POWERUP_VELOCIDADE) {
+            velocidadeAtual = VELOCIDADE;
+        }
+
+        if(agora - instanteTiroDuploAtivado >= DURACAO_TIRO_DUPLO) {
+            tiroDuploAtivo = false;
+        }
+    }
+
     //Retornam respectivamente as posições x e y do centro da nave
     public double getCentroX() {
         return posicaoX + LARGURA / 2.0;

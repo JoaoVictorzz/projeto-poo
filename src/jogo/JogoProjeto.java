@@ -6,6 +6,7 @@ import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
 import jogo.entidades.Projetil;
 import jogo.entidades.inimigos.Inimigo;
+import jogo.entidades.powerups.PowerUpVelocidade;
 import jogo.mecanicas.*;
 import telas.*;
 import jogo.entidades.powerups.PowerUp;
@@ -103,10 +104,12 @@ public class JogoProjeto extends Jogo {
         for(PowerUp p : powerUps) {
             p.mover();
 
-            if(p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo()) && nave.getVida() < 3){
+            if(p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo())){
                 p.coletar(nave);
             }
         }
+
+        nave.atualizarPowerUps();
 
         removerObjetosInativos(powerUps);
         verificarAtaqueInimigoPorColisao();
@@ -405,8 +408,9 @@ public class JogoProjeto extends Jogo {
             return null;
         }
 
-        return switch (random.nextInt(1)) {
+        return switch (random.nextInt(2)) {
             case 0 -> new PowerUpVida(x, y);
+            case 1 -> new PowerUpVelocidade(x, y);
             default -> throw new IllegalStateException();
         };
     }

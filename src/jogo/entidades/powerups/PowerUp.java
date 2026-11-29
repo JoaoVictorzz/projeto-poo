@@ -11,7 +11,7 @@ import javax.imageio.ImageIO;
 public abstract class PowerUp implements ObjetoJogo{
     protected double posicaoX,posicaoY;
     protected int largura, altura;
-    private boolean ativo = true;
+    protected boolean ativo = true;
     private static final int VELOCIDADE = 5;
     private final BufferedImage imagem;
 
