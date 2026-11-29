@@ -4,50 +4,78 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
+import java.net.URL;
 
 public class Nave implements ObjetoJogo{
     private static final double VELOCIDADE = 12;
     private static final int VIDA_INICIAL = 3;
     private static final int LARGURA = 60;
     private static final int ALTURA = 50;
-    private static final String CAMINHO_IMAGEM = "/imagensInimigos/NaveJogador1.png";
+    private static final String CAMINHO_IMAGEM_NAVE = "/imagensInimigos/NaveJogador1.png";
     private final BufferedImage imagemNave;
     private double posicaoX, posicaoY;
     private int vida;
     private boolean vivo;
     private double rotacao;
     private double velocidadeAtual = VELOCIDADE;
-    private long instanteVelocidadeAtual;
-    private long instanteTiroDuploAtivado;
-    private static final long DURACAO_POWERUP_VELOCIDADE = 8_000_000_000L;
-    private static final long DURACAO_TIRO_DUPLO = 10_000_000_000L;
-    private boolean tiroDuploAtivo = false;
+    private static final String CAMINHO_IMAGEM_ESCUDO = "/imagenspowerups/shield.png";
+    private static final int TAMANHO_ESCUDO = 100;
+    private static final float OPACIDADE_ESCUDO = 0.6f;
+    private final BufferedImage imagemEscudo;
+    private int quadrosRestantesVelocidade;
+    private int quadrosRestantesEscudo;
+    private static final int DURACAO_VELOCIDADE_QUADROS = 480;
+    private static final int DURACAO_ESCUDO_QUADROS = 600;
+    private boolean escudoAtivo = false;
 
     public Nave(double posicaoX, double posicaoY) {
         this.posicaoX = posicaoX;
         this.posicaoY = posicaoY;
         this.vida = VIDA_INICIAL;
-        this.imagemNave = carregarImagem();
+        this.imagemNave = carregarImagem(CAMINHO_IMAGEM_NAVE);
+        this.imagemEscudo = carregarImagem(CAMINHO_IMAGEM_ESCUDO);
+        this.vivo = true;
     }
 
-    //Lê a imagem da nave, captura erros que ocorrerem na leitura da imagem.
+    //Lê a imagem escolhida, captura erros que ocorrerem na leitura da imagem.
     //Devolve null se falhar.
-    private BufferedImage carregarImagem() {
+    private BufferedImage carregarImagem(String caminho) {
+        URL recurso = getClass().getResource(caminho);
+        if (recurso == null) {
+            System.out.println("Imagem não encontrada: " + caminho);
+            return null;
+        }
         try {
-            return ImageIO.read(getClass().getResource(CAMINHO_IMAGEM));
+            return ImageIO.read(recurso);
         } catch (IOException e) {
-            System.out.println("Erro na leitura da imagem: " + CAMINHO_IMAGEM);
+            System.out.println("Erro na leitura da imagem: " + caminho);
             return null;
         }
     }
 
-    //Desenha a nave girada em relação ao seu centro, depois descarta a cópia de Graphics2D.
+    //Desenha a nave girada em relação ao seu centro, depois o escudo (sem girar), se ativo.
     @Override
     public void desenhar(Graphics2D g) {
         Graphics2D gCopia = (Graphics2D) g.create();
         gCopia.rotate(rotacao, getCentroX(), getCentroY());
         gCopia.drawImage(imagemNave, (int) posicaoX, (int) posicaoY, LARGURA, ALTURA, null);
         gCopia.dispose();
+
+        if (escudoAtivo && imagemEscudo != null) {
+            desenharEscudo(g);
+        }
+    }
+
+    //Desenha a imagem do escudo translúcida e centralizada na nave.
+    private void desenharEscudo(Graphics2D g) {
+        Graphics2D gEscudo = (Graphics2D) g.create();
+        gEscudo.setComposite(AlphaComposite.getInstance(
+                AlphaComposite.SRC_OVER, OPACIDADE_ESCUDO));
+
+        int x = (int) getCentroX() - TAMANHO_ESCUDO / 2;
+        int y = (int) getCentroY() - TAMANHO_ESCUDO / 2;
+        gEscudo.drawImage(imagemEscudo, x, y, TAMANHO_ESCUDO, TAMANHO_ESCUDO, null);
+        gEscudo.dispose();
     }
 
     @Override
@@ -84,7 +112,9 @@ public class Nave implements ObjetoJogo{
     }
 
     public void receberDano() {
-        vida -= 1;
+        if(!escudoAtivo) {
+            vida -= 1;
+        }
     }
 
     public void ganharVida(){
@@ -94,24 +124,29 @@ public class Nave implements ObjetoJogo{
     }
 
     public void aumentarVelocidade() {
-        this.velocidadeAtual *= 1.5;
-        instanteVelocidadeAtual = System.nanoTime();
+        this.velocidadeAtual = VELOCIDADE * 1.3;
+        quadrosRestantesVelocidade = DURACAO_VELOCIDADE_QUADROS;
     }
 
-    public void ativarTiroDuplo() {
-        tiroDuploAtivo = true;
-        instanteTiroDuploAtivado = System.nanoTime();
+    public void ativarEscudo() {
+        escudoAtivo = true;
+        quadrosRestantesEscudo = DURACAO_ESCUDO_QUADROS;
     }
 
     public void atualizarPowerUps() {
-        long agora = System.nanoTime();
 
-        if(agora - instanteVelocidadeAtual >= DURACAO_POWERUP_VELOCIDADE) {
-            velocidadeAtual = VELOCIDADE;
+        if(quadrosRestantesVelocidade > 0) {
+            quadrosRestantesVelocidade--;
+            if(quadrosRestantesVelocidade == 0) {
+                velocidadeAtual = VELOCIDADE;
+            }
         }
 
-        if(agora - instanteTiroDuploAtivado >= DURACAO_TIRO_DUPLO) {
-            tiroDuploAtivo = false;
+        if(quadrosRestantesEscudo > 0) {
+            quadrosRestantesEscudo--;
+            if(quadrosRestantesEscudo == 0) {
+                escudoAtivo = false;
+            }
         }
     }
 
@@ -131,5 +166,9 @@ public class Nave implements ObjetoJogo{
 
     public double getPontaY() {
         return getCentroY() + Math.sin(rotacao) * (LARGURA / 2.0);
+    }
+
+    public boolean isEscudoAtivo() {
+        return escudoAtivo;
     }
 }

@@ -6,6 +6,7 @@ import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
 import jogo.entidades.Projetil;
 import jogo.entidades.inimigos.Inimigo;
+import jogo.entidades.powerups.PowerUpEscudo;
 import jogo.entidades.powerups.PowerUpVelocidade;
 import jogo.mecanicas.*;
 import telas.*;
@@ -404,13 +405,14 @@ public class JogoProjeto extends Jogo {
     }
 
     private PowerUp criarPowerUpAleatorio(int x, int y) {
-        if (random.nextInt(100) >= 30) {
+        if (random.nextInt(100) >= 25) {
             return null;
         }
 
-        return switch (random.nextInt(2)) {
+        return switch (random.nextInt(3)) {
             case 0 -> new PowerUpVida(x, y);
             case 1 -> new PowerUpVelocidade(x, y);
+            case 2 -> new PowerUpEscudo(x, y);
             default -> throw new IllegalStateException();
         };
     }
