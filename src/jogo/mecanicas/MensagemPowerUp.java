@@ -1,4 +1,6 @@
-package jogo.entidades;
+package jogo.mecanicas;
+
+import jogo.entidades.ObjetoJogo;
 
 import java.awt.*;
 

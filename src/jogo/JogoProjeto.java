@@ -2,7 +2,8 @@ package jogo;
 
 import base.Jogo;
 import cenario.Cenario;
-import jogo.entidades.MensagemPowerUp;
+import jogo.entidades.obstaculos.Obstaculo;
+import jogo.mecanicas.MensagemPowerUp;
 import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
 import jogo.entidades.Projetil;
@@ -19,7 +20,6 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import jogo.entidades.MensagemPowerUp;
 
 public class JogoProjeto extends Jogo {
 
@@ -27,6 +27,7 @@ public class JogoProjeto extends Jogo {
 
     private final Dificuldade dificuldade = new Dificuldade();
     private final FabricaInimigos fabricaInimigos = new FabricaInimigos();
+    private final FabricaObstaculo fabricaObstaculo = new FabricaObstaculo();
     private final Controles controles = new Controles();
     private final Botao pausar = new Botao(70, 700, 100, 40, "PAUSAR");
     private static final int PONTUACAO_FASE_2 = 1300;
@@ -53,6 +54,7 @@ public class JogoProjeto extends Jogo {
 
     private final List<Projetil> projeteisJogador = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
+    private final List<Obstaculo> obstaculos = new ArrayList<>();
     private List<PowerUp> powerUps = new ArrayList<>();
     private List<MensagemPowerUp> mensagens = new ArrayList<>();
 
@@ -116,6 +118,11 @@ public class JogoProjeto extends Jogo {
                 }
             }
         }
+
+        for (Obstaculo obstaculo : obstaculos) {
+            obstaculo.mover();
+        }
+
         for (MensagemPowerUp m : mensagens) {
             m.atualizar();
         }
@@ -145,11 +152,17 @@ public class JogoProjeto extends Jogo {
 
         removerObjetosInativos(inimigos);
         removerObjetosInativos(projeteisJogador);
+        removerObjetosInativos(obstaculos);
 
         if (framesDesdeUltimoSpawn > dificuldade.intervaloSpawn(pontuacao)
                 && dificuldade.deveSpawnar(pontuacao)) {
 
             inimigos.add(fabricaInimigos.criarInimigo(getLargura(), getAltura(), nave));
+            Obstaculo obstaculo = fabricaObstaculo.criarObstaculo(getLargura(), faseAtual);
+
+            if (obstaculo != null) {
+                obstaculos.add(obstaculo);
+            }
             framesDesdeUltimoSpawn = 0;
         }
 
@@ -186,6 +199,10 @@ public class JogoProjeto extends Jogo {
             if (inimigo.isAtivo()) {
                 inimigo.desenhar(g);
             }
+        }
+
+        for(Obstaculo obstaculo: obstaculos) {
+            obstaculo.desenhar(g);
         }
 
         for (PowerUp p : powerUps){
@@ -418,6 +435,7 @@ public class JogoProjeto extends Jogo {
         instanteUltimoDanoRecebidoPorColisao = 0;
         instanteUltimoDisparo = 0;
         controles.reiniciar();
+        obstaculos.clear();
     }
 
     private PowerUp criarPowerUpAleatorio(int x, int y) {
@@ -432,5 +450,4 @@ public class JogoProjeto extends Jogo {
             default -> throw new IllegalStateException();
         };
     }
-
 }
