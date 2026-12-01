@@ -26,4 +26,14 @@ public class PowerUpEscudo extends  PowerUp{
         }
     }
 
+    @Override
+    public String getMensagem() {
+        return "ESCUDO!";
+    }
+
+    @Override
+    public Color getCor(){
+        return new Color(210,210,220);
+    }
+
 }

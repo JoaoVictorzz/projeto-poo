@@ -2,6 +2,7 @@ package jogo;
 
 import base.Jogo;
 import cenario.Cenario;
+import jogo.entidades.MensagemPowerUp;
 import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
 import jogo.entidades.Projetil;
@@ -18,7 +19,7 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-
+import jogo.entidades.MensagemPowerUp;
 
 public class JogoProjeto extends Jogo {
 
@@ -53,6 +54,7 @@ public class JogoProjeto extends Jogo {
     private final List<Projetil> projeteisJogador = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
     private List<PowerUp> powerUps = new ArrayList<>();
+    private List<MensagemPowerUp> mensagens = new ArrayList<>();
 
     @Override
     public void inicializar(int largura, int altura) {
@@ -107,8 +109,17 @@ public class JogoProjeto extends Jogo {
 
             if(p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo())){
                 p.coletar(nave);
+                if(!p.isAtivo()){
+                    Rectangle r = p.getRetangulo();
+                    mensagens.add(new MensagemPowerUp(r.x, r.y, p.getMensagem(),
+                            p. getCor()));
+                }
             }
         }
+        for (MensagemPowerUp m : mensagens) {
+            m.atualizar();
+        }
+        removerObjetosInativos(mensagens);
 
         nave.atualizarPowerUps();
 
@@ -179,6 +190,10 @@ public class JogoProjeto extends Jogo {
 
         for (PowerUp p : powerUps){
             p.desenhar(g);
+        }
+
+        for (MensagemPowerUp m : mensagens) {
+            m.desenhar(g);
         }
 
         if (estado == EstadosDoJogo.PAUSADO) {
@@ -398,6 +413,7 @@ public class JogoProjeto extends Jogo {
         inimigos.clear();
         projeteisJogador.clear();
         powerUps.clear();
+        mensagens.clear();
         framesDesdeUltimoSpawn = 0;
         instanteUltimoDanoRecebidoPorColisao = 0;
         instanteUltimoDisparo = 0;

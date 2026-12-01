@@ -32,6 +32,10 @@ public abstract class PowerUp implements ObjetoJogo{
 }
     public abstract void aplicarEfeito(Nave nave);
 
+    public abstract String getMensagem();
+
+    public abstract Color getCor();
+
     public void coletar(Nave nave){
         aplicarEfeito(nave);
         ativo = false;

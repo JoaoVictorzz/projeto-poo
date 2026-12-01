@@ -2,6 +2,7 @@ package jogo.entidades.powerups;
 
 import jogo.entidades.Nave;
 
+import java.awt.*;
 
 public class PowerUpVida extends PowerUp {
     private static final int LARGURA = 50;
@@ -24,4 +25,15 @@ public class PowerUpVida extends PowerUp {
             this.ativo = false;
         }
     }
+
+    @Override
+    public String getMensagem() {
+        return "+1 VIDA";
+    }
+
+    @Override
+    public Color getCor() {
+        return new Color(230, 60, 90);
+    }
+
 }
