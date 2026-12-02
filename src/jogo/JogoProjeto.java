@@ -278,6 +278,8 @@ public class JogoProjeto extends Jogo {
                 estado = EstadosDoJogo.TRANSICAO;
             } else if (telaInicial.clicouSair(m.getX(), m.getY())) {
                 System.exit(0);
+            } else if (telaInicial.clicouControles(m.getX(), m.getY())) {
+                telaInicial.alternarControles();
             }
             return;
         }
