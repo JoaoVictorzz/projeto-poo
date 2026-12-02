@@ -12,10 +12,6 @@ public class FabricaObstaculo {
     private static final int CHANCE_ASTEROIDE = 60;
 
     public Obstaculo criarObstaculo(int larguraTela, int faseAtual) {
-        if (random.nextInt(100) >= 20) {
-            return null;
-        }
-
         if (faseAtual < 2) {
             double posicaoXAsteroide = random.nextDouble(0, larguraTela - Asteroide.LARGURA);
             return new Asteroide(posicaoXAsteroide, -Asteroide.ALTURA);

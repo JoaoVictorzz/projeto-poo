@@ -14,6 +14,7 @@ import jogo.mecanicas.*;
 import telas.*;
 import jogo.entidades.powerups.PowerUp;
 import jogo.entidades.powerups.PowerUpVida;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -32,6 +33,7 @@ public class JogoProjeto extends Jogo {
     private final Botao pausar = new Botao(70, 700, 100, 40, "PAUSAR");
     private static final int PONTUACAO_FASE_2 = 1300;
     private static final int PONTUACAO_VITORIA = 1800;
+    private static final int CHANCE_SPAWN_OBSTACULO = 20;
 
     private TelaInicial telaInicial;
     private TelaFimDeJogo telaFimDeJogo;
@@ -106,15 +108,15 @@ public class JogoProjeto extends Jogo {
             inimigo.mover();
         }
 
-        for(PowerUp p : powerUps) {
+        for (PowerUp p : powerUps) {
             p.mover();
 
-            if(p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo())){
+            if (p.isAtivo() && p.getRetangulo().intersects(nave.getRetangulo())) {
                 p.coletar(nave);
-                if(!p.isAtivo()){
+                if (!p.isAtivo()) {
                     Rectangle r = p.getRetangulo();
                     mensagens.add(new MensagemPowerUp(r.x, r.y, p.getMensagem(),
-                            p. getCor()));
+                            p.getCor()));
                 }
             }
         }
@@ -132,12 +134,14 @@ public class JogoProjeto extends Jogo {
 
         removerObjetosInativos(powerUps);
         verificarAtaqueInimigoPorColisao();
+        verificarColisaoComObstaculo();
 
         if (nave.getVida() <= 0) {
             estado = EstadosDoJogo.FIM_DE_JOGO;
             return;
         }
 
+        verificarColisaoTiroComObstaculo();
         verificarColisoesTiroJogador();
 
         if (pontuacao >= PONTUACAO_VITORIA && faseAtual == 2) {
@@ -158,10 +162,9 @@ public class JogoProjeto extends Jogo {
                 && dificuldade.deveSpawnar(pontuacao)) {
 
             inimigos.add(fabricaInimigos.criarInimigo(getLargura(), getAltura(), nave));
-            Obstaculo obstaculo = fabricaObstaculo.criarObstaculo(getLargura(), faseAtual);
 
-            if (obstaculo != null) {
-                obstaculos.add(obstaculo);
+            if (random.nextInt(100) < CHANCE_SPAWN_OBSTACULO) {
+                obstaculos.add(fabricaObstaculo.criarObstaculo(getLargura(), faseAtual));
             }
             framesDesdeUltimoSpawn = 0;
         }
@@ -201,11 +204,11 @@ public class JogoProjeto extends Jogo {
             }
         }
 
-        for(Obstaculo obstaculo: obstaculos) {
+        for (Obstaculo obstaculo : obstaculos) {
             obstaculo.desenhar(g);
         }
 
-        for (PowerUp p : powerUps){
+        for (PowerUp p : powerUps) {
             p.desenhar(g);
         }
 
@@ -337,7 +340,7 @@ public class JogoProjeto extends Jogo {
     //baixo {x = 0, y = 1}
     //direita {x = 1, y = 0}
     //esquerda {x = -1, y = 0}
-    public void moverNave() {
+    private void moverNave() {
         if (controles.isCima()) {
             nave.mover(0, -1, getLargura(), getAltura());
         }
@@ -354,7 +357,7 @@ public class JogoProjeto extends Jogo {
 
     //Adiciona um projetil à lista de projéteis do jogador,
     //acionado pelo botão esquerdo do mouse.
-    public void adicionarProjetilJogador() {
+    private void adicionarProjetilJogador() {
         projeteisJogador.add(new Projetil(
                 nave.getPontaX(), nave.getPontaY(), nave.getAngulo()));
     }
@@ -365,7 +368,7 @@ public class JogoProjeto extends Jogo {
     private void verificarColisoesTiroJogador() {
         for (Projetil p : projeteisJogador) {
             for (Inimigo inimigo : inimigos) {
-                if (p.getRetangulo().intersects(inimigo.getRetangulo())) {
+                if (p.getRetangulo().intersects(inimigo.getRetangulo()) && p.isAtivo()) {
                     if (inimigo.isAtivo()) {
                         inimigo.receberDano();
                         if (!inimigo.isAtivo()) {
@@ -384,6 +387,17 @@ public class JogoProjeto extends Jogo {
         }
     }
 
+    private void verificarColisaoTiroComObstaculo() {
+        for (Projetil p : projeteisJogador) {
+            for (Obstaculo obstaculo : obstaculos) {
+                if (p.getRetangulo().intersects(obstaculo.getRetangulo()) && p.isAtivo()) {
+                    p.marcarColidiu();
+                    break;
+                }
+            }
+        }
+    }
+
     //Todo inimigo causa dano por colisão, verifica se houve colisão entre a nave e qualquer inimigo.
     private void verificarAtaqueInimigoPorColisao() {
         long agora = System.nanoTime();
@@ -393,7 +407,19 @@ public class JogoProjeto extends Jogo {
                     && inimigo.isAtivo()) {
                 inimigo.atacar(nave);
                 instanteUltimoDanoRecebidoPorColisao = agora;
+                break;
+            }
+        }
+    }
 
+    private void verificarColisaoComObstaculo() {
+        long agora = System.nanoTime();
+        for (Obstaculo obstaculo : obstaculos) {
+            if (obstaculo.getRetangulo().intersects(nave.getRetangulo())
+                    && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO) {
+                nave.receberDano();
+                instanteUltimoDanoRecebidoPorColisao = agora;
+                break;
             }
         }
     }
@@ -420,7 +446,7 @@ public class JogoProjeto extends Jogo {
         faseAtual = 1;
     }
 
-    public void avancarFase2() {
+    private void avancarFase2() {
         limparDados();
         nave = new Nave(getLargura() / 2.0, getAltura() / 2.0);
         faseAtual = 2;
