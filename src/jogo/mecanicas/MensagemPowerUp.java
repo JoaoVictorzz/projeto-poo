@@ -19,7 +19,6 @@ public class MensagemPowerUp implements ObjetoJogo {
         this.cor = cor;
     }
 
-
     public void atualizar() {
         posicaoY -= VELOCIDADE_SUBIDA;
         opacidade -= VELOCIDADE_SUMIR;

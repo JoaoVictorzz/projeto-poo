@@ -8,8 +8,12 @@ public class FabricaInimigos {
     private Random random = new Random();
 
     //Usa o metodo sortearTipoInimigo para definir qual inimigo será criado.
-    public Inimigo criarInimigo(int larguraTela, int alturaTela, Nave nave) {
-        switch (sortearTipoInimigo()) {
+    public Inimigo criarInimigo(int larguraTela, int alturaTela, Nave nave, int faseAtual) {
+        int tipo = sortearTipoInimigo();
+        if(faseAtual == 1 && tipo == 4) {
+            tipo = random.nextInt(3);
+        }
+        switch (tipo) {
             case 0 -> {
                 double posicaoXInimigo = random.nextDouble(0,
                         larguraTela - InimigoComum.LARGURA);
@@ -38,11 +42,14 @@ public class FabricaInimigos {
                 double posicaoXInimigo = random.nextDouble(0, larguraTela- InimigoTanque.LARGURA);
                 return new InimigoTanque(posicaoXInimigo, -InimigoTanque.ALTURA, nave);
             }
+            case 4 -> {
+                double posicaoXInimigo = random.nextDouble(0, larguraTela- InimigoOscilante.LARGURA);
+                return new InimigoOscilante(posicaoXInimigo, alturaTela - InimigoOscilante.ALTURA);
+            }
             default -> {
                 throw new IllegalStateException("Inimigo inválido");
             }
         }
-
     }
 
     //Devolve o tipo do inimigo.
@@ -59,10 +66,10 @@ public class FabricaInimigos {
             return 2;
         }
         else if(indice <= 8){
-            return 3;
+            return 4;
         }
         else {
-            return 0;
+            return 3;
         }
     }
 }

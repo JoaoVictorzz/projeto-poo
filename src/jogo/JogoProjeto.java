@@ -161,7 +161,7 @@ public class JogoProjeto extends Jogo {
         if (framesDesdeUltimoSpawn > dificuldade.intervaloSpawn(pontuacao)
                 && dificuldade.deveSpawnar(pontuacao)) {
 
-            inimigos.add(fabricaInimigos.criarInimigo(getLargura(), getAltura(), nave));
+            inimigos.add(fabricaInimigos.criarInimigo(getLargura(), getAltura(), nave, faseAtual));
 
             if (random.nextInt(100) < CHANCE_SPAWN_OBSTACULO) {
                 obstaculos.add(fabricaObstaculo.criarObstaculo(getLargura(), faseAtual));

@@ -7,7 +7,7 @@ import java.awt.*;
 public class PowerUpVida extends PowerUp {
     private static final int LARGURA = 50;
     private static final int ALTURA = 50;
-    private static final String CAMINHO_IMAGEM = "/imagenspowerups/Vida.png";
+    private static final String CAMINHO_IMAGEM = "/imagensPowerups/Vida.png";
 
     public PowerUpVida(double posicaoX, double posicaoY) {
         super(posicaoX, posicaoY, LARGURA, ALTURA, CAMINHO_IMAGEM);

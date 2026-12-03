@@ -11,14 +11,14 @@ public class Nave implements ObjetoJogo{
     private static final int VIDA_INICIAL = 3;
     private static final int LARGURA = 60;
     private static final int ALTURA = 50;
-    private static final String CAMINHO_IMAGEM_NAVE = "/imagemNave/NaveJogador1.png";
+    private static final String CAMINHO_IMAGEM_NAVE = "/imagemNave/NaveJogador.png";
     private final BufferedImage imagemNave;
     private double posicaoX, posicaoY;
     private int vida;
     private boolean vivo;
     private double rotacao;
     private double velocidadeAtual = VELOCIDADE;
-    private static final String CAMINHO_IMAGEM_ESCUDO = "/imagenspowerups/shield.png";
+    private static final String CAMINHO_IMAGEM_ESCUDO = "/imagensPowerups/Escudo.png";
     private static final int TAMANHO_ESCUDO = 100;
     private static final float OPACIDADE_ESCUDO = 0.6f;
     private final BufferedImage imagemEscudo;
