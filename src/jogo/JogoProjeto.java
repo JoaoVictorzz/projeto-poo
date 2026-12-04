@@ -14,6 +14,7 @@ import jogo.mecanicas.*;
 import telas.*;
 import jogo.entidades.powerups.PowerUp;
 import jogo.entidades.powerups.PowerUpVida;
+import jogo.entidades.Particula;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
@@ -34,6 +35,8 @@ public class JogoProjeto extends Jogo {
     private static final int PONTUACAO_FASE_2 = 1300;
     private static final int PONTUACAO_VITORIA = 1800;
     private static final int CHANCE_SPAWN_OBSTACULO = 20;
+    private static final int QUANTIDADE_PARTICULAS_DANO = 25;
+    private static final int QUANTIDADE_PARTICULAS_EXPLOSAO = 30;
 
     private TelaInicial telaInicial;
     private TelaFimDeJogo telaFimDeJogo;
@@ -59,6 +62,7 @@ public class JogoProjeto extends Jogo {
     private final List<Obstaculo> obstaculos = new ArrayList<>();
     private List<PowerUp> powerUps = new ArrayList<>();
     private List<MensagemPowerUp> mensagens = new ArrayList<>();
+    private List<Particula> particulas = new ArrayList<>();
 
     @Override
     public void inicializar(int largura, int altura) {
@@ -131,7 +135,10 @@ public class JogoProjeto extends Jogo {
         removerObjetosInativos(mensagens);
 
         nave.atualizarPowerUps();
-
+        for(Particula p : particulas) {
+            p.atualizar();
+        }
+        removerObjetosInativos(particulas);
         removerObjetosInativos(powerUps);
         verificarAtaqueInimigoPorColisao();
         verificarColisaoComObstaculo();
@@ -193,6 +200,10 @@ public class JogoProjeto extends Jogo {
         }
         cenario.desenhar(g, getLargura(), getAltura(), faseAtual);
         nave.desenhar(g);
+
+        for (Particula p : particulas) {
+            p.desenhar(g);
+        }
 
         for (Projetil p : projeteisJogador) {
             p.desenhar(g);
@@ -376,6 +387,7 @@ public class JogoProjeto extends Jogo {
                         if (!inimigo.isAtivo()) {
                             pontuacao += inimigo.getPontos();
                             Rectangle r = inimigo.getRetangulo();
+                            criarParticulasExplosao(r.getCenterX(), r.getCenterY());
                             PowerUp powerUp = criarPowerUpAleatorio(r.x, r.y);
                             if (powerUp != null) {
                                 powerUps.add(powerUp);
@@ -386,6 +398,44 @@ public class JogoProjeto extends Jogo {
                     }
                 }
             }
+        }
+    }
+    private void criarParticulasDano(){
+        for (int i = 0; i < QUANTIDADE_PARTICULAS_DANO; i++){
+            double angulo = random.nextDouble(0,Math.PI * 2);
+            double velocidade = random.nextDouble( 2,7);
+            double tamanho = random.nextDouble(4,10);
+            int vida = random.nextInt(25,45);
+
+            Color cor;
+            if (nave.isEscudoAtivo()){
+                cor = new Color(120,200,255);
+            } else if (random.nextBoolean()){
+                cor = new Color(255,70,40);
+            } else{
+                cor = new Color(255,170,40);
+            }
+            particulas.add(new Particula(nave.getCentroX(), nave.getCentroY(), angulo, velocidade, tamanho, vida, cor));
+        }
+    }
+
+    private void criarParticulasExplosao(double centroX, double centroY){
+        for (int i = 0; i < QUANTIDADE_PARTICULAS_EXPLOSAO; i++){
+            double angulo = random.nextDouble(0,Math.PI * 2);
+            double velocidade = random.nextDouble( 3,9); // Velocidades que as particulas se espalham
+            double tamanho = random.nextDouble(3,8); // Tamanhos
+            int vida = random.nextInt(20,40);
+
+            Color cor;
+            int sorteio = random.nextInt(3);
+            if (sorteio == 0){
+                cor = new Color(255, 255, 200);
+            } else if (sorteio == 1){
+                cor = new Color(225, 220, 60);
+            } else {
+                cor = new Color(255, 120, 30);
+            }
+            particulas.add(new Particula(centroX, centroY, angulo, velocidade, tamanho, vida, cor));
         }
     }
 
@@ -408,6 +458,11 @@ public class JogoProjeto extends Jogo {
                     && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO
                     && inimigo.isAtivo()) {
                 inimigo.atacar(nave);
+                criarParticulasDano();
+                if (!inimigo.isAtivo()) {
+                    Rectangle r = inimigo.getRetangulo();
+                    criarParticulasExplosao(r.getCenterX(), r.getCenterY());
+                }
                 instanteUltimoDanoRecebidoPorColisao = agora;
                 break;
             }
@@ -420,6 +475,7 @@ public class JogoProjeto extends Jogo {
             if (obstaculo.getRetangulo().intersects(nave.getRetangulo())
                     && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO) {
                 nave.receberDano();
+                criarParticulasDano();
                 instanteUltimoDanoRecebidoPorColisao = agora;
                 break;
             }
@@ -446,6 +502,7 @@ public class JogoProjeto extends Jogo {
         pontuacao = 0;
         telaFimDeJogo.reiniciarOpacidade();
         faseAtual = 1;
+        particulas.clear();
     }
 
     private void avancarFase2() {
