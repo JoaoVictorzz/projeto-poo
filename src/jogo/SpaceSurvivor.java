@@ -11,6 +11,7 @@ import jogo.entidades.inimigos.Inimigo;
 import jogo.entidades.powerups.PowerUpEscudo;
 import jogo.entidades.powerups.PowerUpVelocidade;
 import jogo.mecanicas.*;
+import jogo.persistencia.GerenciadorRanking;
 import telas.*;
 import jogo.entidades.powerups.PowerUp;
 import jogo.entidades.powerups.PowerUpVida;
@@ -23,10 +24,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class JogoProjeto extends Jogo {
+public class SpaceSurvivor extends Jogo {
 
     private static final int MARGEM_FORA_DA_TELA = 100;
-
+    private static final int MARGEM_AVISO_INFERIOR = 100;
+    private static final Font FONTE_AVISO = new Font("Arial", Font.BOLD, 20);
     private final Dificuldade dificuldade = new Dificuldade();
     private final FabricaInimigos fabricaInimigos = new FabricaInimigos();
     private final FabricaObstaculo fabricaObstaculo = new FabricaObstaculo();
@@ -37,7 +39,6 @@ public class JogoProjeto extends Jogo {
     private static final int CHANCE_SPAWN_OBSTACULO = 20;
     private static final int QUANTIDADE_PARTICULAS_DANO = 25;
     private static final int QUANTIDADE_PARTICULAS_EXPLOSAO = 30;
-
     private TelaInicial telaInicial;
     private TelaFimDeJogo telaFimDeJogo;
     private TelaPausa telaPausa;
@@ -47,22 +48,22 @@ public class JogoProjeto extends Jogo {
     private Nave nave;
     private EstadosDoJogo estado = EstadosDoJogo.MENU;
     private int faseAtual = 1;
-
-    private int pontuacao = 0;
+    private int pontuacao = 1400;
     private long instanteUltimoDanoRecebidoPorColisao = 0;
     private static final long COOLDOWN_DANO_RECEBIDO = 1_000_000_000L;
     private long instanteUltimoDisparo = 0;
     private static final long COOLDOWN_TIRO_NAVE = 500_000_000L;
-
     private int framesDesdeUltimoSpawn = 0;
     private final Random random = new Random();
-
     private final List<Projetil> projeteisJogador = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
     private final List<Obstaculo> obstaculos = new ArrayList<>();
     private List<PowerUp> powerUps = new ArrayList<>();
     private List<MensagemPowerUp> mensagens = new ArrayList<>();
     private List<Particula> particulas = new ArrayList<>();
+    private List<Integer> ranking = new ArrayList<>();
+    private final GerenciadorRanking gerenciadorRanking = new GerenciadorRanking();
+    private boolean falhaAoSalvarRanking;
 
     @Override
     public void inicializar(int largura, int altura) {
@@ -74,7 +75,7 @@ public class JogoProjeto extends Jogo {
         telaVitoria = new TelaVitoria(getLargura(), getAltura());
         cenario = new Cenario();
         nave = new Nave((double) getLargura() / 2, (double) getAltura() / 2);
-
+        ranking = gerenciadorRanking.carregar();
     }
 
     @Override
@@ -144,6 +145,8 @@ public class JogoProjeto extends Jogo {
         verificarColisaoComObstaculo();
 
         if (nave.getVida() <= 0) {
+            ranking = gerenciadorRanking.carregar();
+            falhaAoSalvarRanking = !gerenciadorRanking.registrar(pontuacao);
             estado = EstadosDoJogo.FIM_DE_JOGO;
             return;
         }
@@ -152,6 +155,8 @@ public class JogoProjeto extends Jogo {
         verificarColisoesTiroJogador();
 
         if (pontuacao >= PONTUACAO_VITORIA && faseAtual == 2) {
+            ranking = gerenciadorRanking.carregar();
+            falhaAoSalvarRanking = !gerenciadorRanking.registrar(pontuacao);
             estado = EstadosDoJogo.VITORIA;
             return;
         }
@@ -249,6 +254,7 @@ public class JogoProjeto extends Jogo {
 
         if (estado == EstadosDoJogo.VITORIA) {
             telaVitoria.desenhar(g, getLargura(), getAltura(), pontuacao);
+            desenharAvisoFalhaRanking(g);
             return;
         }
 
@@ -260,6 +266,7 @@ public class JogoProjeto extends Jogo {
                     telaFimDeJogo.getOpacidade()
             ));
             telaFimDeJogo.desenhar(g, getLargura(), getAltura(), pontuacao);
+            desenharAvisoFalhaRanking(g);
 
             g.setComposite(compositeOriginal);
         }
@@ -503,6 +510,7 @@ public class JogoProjeto extends Jogo {
         telaFimDeJogo.reiniciarOpacidade();
         faseAtual = 1;
         particulas.clear();
+        falhaAoSalvarRanking = false;
     }
 
     private void avancarFase2() {
@@ -523,6 +531,16 @@ public class JogoProjeto extends Jogo {
         obstaculos.clear();
     }
 
+    private void desenharAvisoFalhaRanking(Graphics2D g) {
+        if (!falhaAoSalvarRanking) {
+            return;
+        }
+        g.setColor(Color.RED);
+        g.setFont(FONTE_AVISO);
+        UtilidadesTelas.desenharTextoCentralizado(g, "Não foi possível salvar o ranking.",
+                getLargura() / 2, getAltura() - MARGEM_AVISO_INFERIOR);
+    }
+
     private PowerUp criarPowerUpAleatorio(int x, int y) {
         if (random.nextInt(100) >= 25) {
             return null;
@@ -532,7 +550,7 @@ public class JogoProjeto extends Jogo {
             case 0 -> new PowerUpVida(x, y);
             case 1 -> new PowerUpVelocidade(x, y);
             case 2 -> new PowerUpEscudo(x, y);
-            default -> throw new IllegalStateException();
+            default -> throw new IllegalStateException("Power up não existe.");
         };
     }
 }

@@ -1,2 +1,172 @@
-# projeto-poo
-Projeto de POO do segundo período.
+# Space Survivor
+
+Space Survivor é um jogo de sobrevivência espacial desenvolvido em Java, no qual o jogador controla uma nave, 
+enfrenta diferentes tipos de inimigos, desvia de obstáculos e coleta power-ups.
+O jogo possui duas fases, com dificuldade progressiva, e termina com a vitória do jogador ou com o fim de jogo.
+
+
+## Capturas de tela
+
+![Menu inicial](capturas-de-tela/menu.png)
+![Jogo em andamento](capturas-de-tela/jogo.png)
+![Tela de pausa](capturas-de-tela/pausa.png)
+![Fim de jogo](capturas-de-tela/fim.png)
+
+## Integrantes
+
+- João Vinícius
+- Cauã Barbosa
+- Nicolas Klivert
+
+## Funcionalidades
+
+- Menu inicial com opções de jogar, visualizar controles e sair.
+- Duas fases com cenários e dificuldades diferentes.
+- Transição entre as fases conforme a pontuação alcançada.
+- Tela de pausa, tela de conclusão da primeira fase, tela de fim de jogo e tela de vitória.
+- Movimentação da nave em quatro direções.
+- Direcionamento da nave utilizando o mouse.
+- Sistema de disparos e detecção de colisões.
+- Cinco tipos de inimigos: comum, veloz, kamikaze, tanque e oscilante.
+- Power-ups de vida, velocidade e escudo.
+- Obstáculos espaciais: asteroides e lixo espacial.
+- Sistema de dificuldade progressiva, com aumento da frequência de surgimento dos inimigos.
+- Efeitos visuais com partículas e mensagens de feedback ao coletar power-ups.
+- Sistema de pontuação e vidas.
+- Ranking das 5 melhores pontuações salvo em arquivo, mantido entre execuções.
+
+## Controles
+
+| Ação | Comando |
+|---|---|
+| Movimentar para cima | W |
+| Movimentar para baixo | S |
+| Movimentar para a esquerda | A |
+| Movimentar para a direita | D |
+| Direcionar a nave | Movimento do mouse |
+| Disparar | Clique esquerdo do mouse |
+| Pausar | Botão PAUSAR na interface |
+
+## Como configurar e executar
+
+### Requisitos
+
+- Java Development Kit (JDK) 17 ou superior.
+- IntelliJ IDEA.
+
+### Configuração do projeto
+
+1. Clone ou baixe o repositório.
+2. Abra o projeto no IntelliJ IDEA.
+3. Configure o JDK 17 ou superior nas configurações do projeto.
+4. Certifique-se de que a pasta "src" esteja configurada como Sources Root.
+5. Configure a pasta "recursos" como Resources Root, para que as imagens utilizadas pelo jogo sejam carregadas corretamente.
+
+### Execução
+
+1. Localize o arquivo "Main.java", na pasta "src".
+2. Abra a classe no IntelliJ IDEA.
+3. Execute o método "main()" utilizando a opção Run.
+
+## Estrutura do sistema
+
+O projeto está organizado em pacotes, separando as responsabilidades de inicialização, entidades, mecânicas, cenários e interfaces gráficas.
+
+```
+.
+├── src/
+│   ├── Main.java
+│   ├── base/
+│   │   ├── Janela.java
+│   │   └── Jogo.java
+│   ├── cenario/
+│   │   └── Cenario.java
+│   ├── jogo/
+│   │   ├── JogoProjeto.java
+│   │   ├── entidades/
+│   │   │   ├── Nave.java
+│   │   │   ├── ObjetoJogo.java
+│   │   │   ├── Particula.java
+│   │   │   ├── Projetil.java
+│   │   │   ├── inimigos/
+│   │   │   │   ├── Inimigo.java
+│   │   │   │   ├── InimigoComum.java
+│   │   │   │   ├── InimigoKamikaze.java
+│   │   │   │   ├── InimigoOscilante.java
+│   │   │   │   ├── InimigoTanque.java
+│   │   │   │   └── InimigoVeloz.java
+│   │   │   ├── obstaculos/
+│   │   │   │   ├── Obstaculo.java
+│   │   │   │   ├── Asteroide.java
+│   │   │   │   └── LixoEspacial.java
+│   │   │   └── powerups/
+│   │   │       ├── PowerUp.java
+│   │   │       ├── PowerUpEscudo.java
+│   │   │       ├── PowerUpVelocidade.java
+│   │   │       └── PowerUpVida.java
+│   │   ├── mecanicas/
+│   │   │   ├── Botao.java
+│   │   │   ├── Controles.java
+│   │   │   ├── Dificuldade.java
+│   │   │   ├── EstadosDoJogo.java
+│   │   │   ├── FabricaInimigos.java
+│   │   │   ├── FabricaObstaculo.java
+│   │   │   └── MensagemPowerUp.java
+│   │   └── persistencia/
+│   │       └── GerenciadorRanking.java
+│   └── telas/
+│       ├── TelaInicial.java
+│       ├── TelaPausa.java
+│       ├── TelaFimDeJogo.java
+│       ├── TelaFase1Concluida.java
+│       ├── TelaVitoria.java
+│       └── UtilidadesTela.java
+├── recursos/
+│   └── (imagens do jogo)
+├── dados/
+│   └── ranking.txt
+├── capturas-de-tela/
+│   ├── menu.png
+│   ├── jogo.png
+│   ├── pausa.png
+│   └── fim.png
+└── README.md
+```
+
+## Descrição dos pacotes
+
+- base: contém as classes responsáveis pela estrutura básica, inicialização e gerenciamento da janela do jogo.
+- cenario: controla a renderização dos cenários e elementos visuais de fundo.
+- jogo: contém a classe principal responsável pela lógica e integração dos componentes do jogo.
+- jogo.entidades: reúne as entidades presentes na aplicação, como nave, projéteis e partículas.
+- jogo.entidades.inimigos: contém a hierarquia de inimigos e seus diferentes comportamentos.
+- jogo.entidades.obstaculos: implementa os obstáculos presentes nas fases.
+- jogo.entidades.powerups: implementa os itens coletáveis e seus efeitos.
+- jogo.mecanicas: reúne os controles, gerenciamento de dificuldade, estados do jogo e fábricas de objetos.
+- telas: contém as classes responsáveis pelas interfaces e telas apresentadas durante a execução.
+- jogo.persistencia: leitura e gravação do ranking em arquivo de texto.
+- dados: pasta com o arquivo `ranking.txt`, usado pela persistência.
+- recursos: imagens utilizadas pelo jogo.
+- - capturas-de-tela: imagens da interface do jogo, usadas neste README.
+
+## Decisões de orientação a objetos
+
+O desenvolvimento utiliza conceitos fundamentais de Programação Orientada a Objetos:
+
+- Abstração: utilização de classes abstratas, como "Inimigo", "PowerUp" e "Obstaculo", para definir características e comportamentos comuns.
+- Herança: especialização das classes abstratas por meio de subclasses que implementam comportamentos específicos.
+- Polimorfismo: utilização de referências às classes-base para trabalhar com diferentes tipos de inimigos, obstáculos e power-ups.
+- Encapsulamento: proteção dos atributos das classes e controle de acesso por meio de métodos.
+- Interfaces: utilização de "ObjetoJogo" para estabelecer comportamentos comuns entre diferentes entidades.
+- Padrão Factory: utilização de "FabricaInimigos" e "FabricaObstaculo" para centralizar a criação de objetos.
+
+## Persistência de dados
+
+O ranking das 5 melhores pontuações é salvo em `dados/ranking.txt`, com uma pontuação por linha.
+
+- A pontuação é gravada ao fim de cada partida, em caso de derrota ou de vitória.
+- Se o arquivo ou a pasta não existirem, são criados automaticamente.
+- Linhas inválidas no arquivo são ignoradas.
+
+A lógica fica na classe `GerenciadorRanking`, isolada do restante do jogo.
+
