@@ -48,7 +48,7 @@ public class SpaceSurvivor extends Jogo {
     private Nave nave;
     private EstadosDoJogo estado = EstadosDoJogo.MENU;
     private int faseAtual = 1;
-    private int pontuacao = 1400;
+    private int pontuacao = 0;
     private long instanteUltimoDanoRecebidoPorColisao = 0;
     private static final long COOLDOWN_DANO_RECEBIDO = 1_000_000_000L;
     private long instanteUltimoDisparo = 0;

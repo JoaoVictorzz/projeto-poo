@@ -52,7 +52,7 @@ O jogo possui duas fases, com dificuldade progressiva, e termina com a vitória 
 ### Requisitos
 
 - Java Development Kit (JDK) 17 ou superior.
-- IntelliJ IDEA.
+- IntelliJ IDEA (apenas para executar pelo código-fonte).
 
 ### Configuração do projeto
 
@@ -67,6 +67,18 @@ O jogo possui duas fases, com dificuldade progressiva, e termina com a vitória 
 1. Localize o arquivo "Main.java", na pasta "src".
 2. Abra a classe no IntelliJ IDEA.
 3. Execute o método "main()" utilizando a opção Run.
+
+### Execução pelo JAR
+
+O repositório inclui o arquivo executável `space-survivor.jar`, com as dependências e as imagens incluídas.
+
+1. Mantenha a pasta `dados/` na mesma pasta do arquivo `.jar` (já é assim na raiz do repositório).
+2. Abra o terminal nessa pasta.
+3. Execute:
+
+   java -jar space-survivor.jar
+
+Importante: execute o comando a partir da pasta que contém `dados/`, caso contrário o ranking não será encontrado.
 
 ## Estrutura do sistema
 
@@ -130,6 +142,7 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   ├── jogo.png
 │   ├── pausa.png
 │   └── fim.png
+├── space-survivor.jar
 └── README.md
 ```
 
