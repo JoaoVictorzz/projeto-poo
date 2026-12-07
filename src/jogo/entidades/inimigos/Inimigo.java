@@ -33,8 +33,7 @@ public abstract class Inimigo implements ObjetoJogo {
     private BufferedImage carregarImagem(String caminho) {
         try {
             return ImageIO.read(getClass().getResource(caminho));
-        }
-        catch (IOException  e) {
+        } catch (IOException e) {
             System.out.println("Erro na leitura da imagem: " + caminho);
             return null;
         }
@@ -60,7 +59,9 @@ public abstract class Inimigo implements ObjetoJogo {
 
     public void atacar(Nave nave) {
         nave.receberDano();
-    };
+    }
+
+    ;
 
     //Sinaliza que Inimigo morreu.
     public void receberDano() {

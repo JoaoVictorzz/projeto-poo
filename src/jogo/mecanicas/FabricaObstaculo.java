@@ -10,7 +10,16 @@ public class FabricaObstaculo {
     private final Random random = new Random();
     private static final int TOTAL_SORTEIO = 100;
     private static final int CHANCE_ASTEROIDE = 60;
+    private static final int ASTEROIDE = 0;
+    private static final int LIXO_ESPACIAL = 1;
 
+    /**
+     * Cria um obstáculo, se a fase for 1, cria apenas asteróides, se for a fase 2, pode criar
+     * também lixo espacial.
+     * @param larguraTela largura da tela
+     * @param faseAtual fase atual do jogo
+     * @return um obstáculo.
+     */
     public Obstaculo criarObstaculo(int larguraTela, int faseAtual) {
         if (faseAtual < 2) {
             double posicaoXAsteroide = random.nextDouble(0, larguraTela - Asteroide.LARGURA);
@@ -32,9 +41,9 @@ public class FabricaObstaculo {
         int indice = random.nextInt(TOTAL_SORTEIO);
 
         if (indice < CHANCE_ASTEROIDE) {
-            return 0;
+            return ASTEROIDE;
         } else {
-            return 1;
+            return LIXO_ESPACIAL;
         }
     }
 

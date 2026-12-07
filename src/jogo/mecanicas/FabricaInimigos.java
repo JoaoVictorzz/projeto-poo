@@ -1,49 +1,65 @@
 package jogo.mecanicas;
 
-import jogo.entidades.inimigos.*;
+import jogo.entidades.inimigos.InimigoComum;
+import jogo.entidades.inimigos.InimigoVeloz;
+import jogo.entidades.inimigos.InimigoTanque;
+import jogo.entidades.inimigos.InimigoKamikaze;
+import jogo.entidades.inimigos.InimigoOscilante;
+import jogo.entidades.inimigos.Inimigo;
 import jogo.entidades.Nave;
+
 import java.util.Random;
 
 public class FabricaInimigos {
-    private Random random = new Random();
+    private final Random random = new Random();
+    private static final int INIMIGO_COMUM = 0;
+    private static final int INIMIGO_VELOZ = 1;
+    private static final int INIMIGO_KAMIKAZE = 2;
+    private static final int INIMIGO_TANQUE = 3;
+    private static final int INIMIGO_OSCILANTE = 4;
 
-    //Usa o metodo sortearTipoInimigo para definir qual inimigo será criado.
+    /**
+     * cria um inimigo. Na primeira fase, o inimigo oscilante não pode ser gerado.
+     * @param larguraTela largura da tela.
+     * @param alturaTela altura da tela.
+     * @param nave nave usada onde o método é usado, alguns inimigos percorrem a nave e precisam de sua posição.
+     * @param faseAtual fase atual.
+     * @return o inimigo criado.
+     */
     public Inimigo criarInimigo(int larguraTela, int alturaTela, Nave nave, int faseAtual) {
         int tipo = sortearTipoInimigo();
-        if(faseAtual == 1 && tipo == 4) {
+        if (faseAtual == 1 && tipo == INIMIGO_OSCILANTE) {
             tipo = random.nextInt(3);
         }
         switch (tipo) {
-            case 0 -> {
-                double posicaoXInimigo = random.nextDouble(0,
-                        larguraTela - InimigoComum.LARGURA);
+            case INIMIGO_COMUM -> {
+                double posicaoXInimigo = sortearPosicaoX(larguraTela, InimigoComum.LARGURA);
 
                 return new InimigoComum(posicaoXInimigo, -InimigoComum.ALTURA);
 
             }
-            case 1 -> {
+            case INIMIGO_VELOZ -> {
                 //Se for true, o inimigo nasce no lado esquerdo.
                 boolean ladoNaEsquerda = random.nextBoolean();
                 double posicaoYinimigo = random.nextDouble(0, alturaTela - InimigoVeloz.ALTURA);
 
-                if(ladoNaEsquerda) {
+                if (ladoNaEsquerda) {
                     return new InimigoVeloz(-InimigoVeloz.LARGURA, posicaoYinimigo, 1);
-                }
-                else {
+                } else {
                     return new InimigoVeloz(larguraTela, posicaoYinimigo, -1);
 
                 }
             }
-            case 2 -> {
-                double posicaoXInimigo = random.nextDouble(0, larguraTela-InimigoKamikaze.LARGURA);
+            case INIMIGO_KAMIKAZE -> {
+                double posicaoXInimigo = sortearPosicaoX(larguraTela, InimigoKamikaze.LARGURA);
                 return new InimigoKamikaze(posicaoXInimigo, -InimigoKamikaze.ALTURA, nave);
             }
-            case 3 -> {
-                double posicaoXInimigo = random.nextDouble(0, larguraTela- InimigoTanque.LARGURA);
+            case INIMIGO_TANQUE -> {
+                double posicaoXInimigo = sortearPosicaoX(larguraTela, InimigoTanque.LARGURA);
                 return new InimigoTanque(posicaoXInimigo, -InimigoTanque.ALTURA, nave);
             }
-            case 4 -> {
-                double posicaoXInimigo = random.nextDouble(0, larguraTela- InimigoOscilante.LARGURA);
+            case INIMIGO_OSCILANTE -> {
+                double posicaoXInimigo = sortearPosicaoX(larguraTela, InimigoOscilante.LARGURA);
                 return new InimigoOscilante(posicaoXInimigo, alturaTela - InimigoOscilante.ALTURA);
             }
             default -> {
@@ -56,20 +72,20 @@ public class FabricaInimigos {
     private int sortearTipoInimigo() {
         int indice = random.nextInt(10);
 
-        if(indice < 4) {
-            return 0;
+        if (indice < 4) {
+            return INIMIGO_COMUM;
+        } else if (indice < 6) {
+            return INIMIGO_VELOZ;
+        } else if (indice < 7) {
+            return INIMIGO_KAMIKAZE;
+        } else if (indice <= 8) {
+            return INIMIGO_OSCILANTE;
+        } else {
+            return INIMIGO_TANQUE;
         }
-        else if(indice < 6) {
-            return 1;
-        }
-        else if(indice < 7) {
-            return 2;
-        }
-        else if(indice <= 8){
-            return 4;
-        }
-        else {
-            return 3;
-        }
+    }
+
+    private double sortearPosicaoX(int larguraTela, int larguraInimigo) {
+        return random.nextDouble(0, larguraTela - larguraInimigo);
     }
 }

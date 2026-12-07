@@ -55,8 +55,8 @@ public class TelaPausa {
         return botaoContinuar.detectarClique(mouseX, mouseY);
     }
 
-    public boolean clicouMenu(int x, int y) {
-        return botaoMenu.detectarClique(x, y);
+    public boolean clicouMenu(int mouseX, int mouseY) {
+        return botaoMenu.detectarClique(mouseX, mouseY);
     }
 
 }

@@ -8,6 +8,7 @@ public class PowerUpVida extends PowerUp {
     private static final int LARGURA = 50;
     private static final int ALTURA = 50;
     private static final String CAMINHO_IMAGEM = "/imagensPowerups/Vida.png";
+    private static final Color COR = new Color(230, 60, 90);
 
     public PowerUpVida(double posicaoX, double posicaoY) {
         super(posicaoX, posicaoY, LARGURA, ALTURA, CAMINHO_IMAGEM);
@@ -33,7 +34,7 @@ public class PowerUpVida extends PowerUp {
 
     @Override
     public Color getCor() {
-        return new Color(230, 60, 90);
+        return COR;
     }
 
 }

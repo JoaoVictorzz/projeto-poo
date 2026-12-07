@@ -8,7 +8,7 @@ public class Projetil implements ObjetoJogo{
     private static final int ALTURA = 8;
     private static final Color COR = Color.RED;
     private double posicaoX, posicaoY;
-    private double velocidadeX, velocidadeY;
+    private final double velocidadeX, velocidadeY;
     private boolean colidiu = false;
 
     public Projetil(double posicaoX, double posicaoY, double angulo) {
@@ -17,7 +17,6 @@ public class Projetil implements ObjetoJogo{
         //mantem o projétil na diagonal usando cos e sin
         this.velocidadeX = Math.cos(angulo) * VELOCIDADE;
         this.velocidadeY = Math.sin(angulo) * VELOCIDADE;
-
     }
 
     @Override
@@ -31,8 +30,10 @@ public class Projetil implements ObjetoJogo{
         return !colidiu;
     }
 
+    /**
+     * @return retorna as medidas do projétil.
+     */
     @Override
-    //Retorna as medidas do projétil para ser usado na verificação de colisão.
     public Rectangle getRetangulo() {
         return new Rectangle((int) posicaoX, (int) posicaoY, LARGURA, ALTURA);
     }

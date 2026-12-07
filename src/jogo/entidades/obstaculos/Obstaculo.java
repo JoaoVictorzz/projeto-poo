@@ -9,11 +9,10 @@ import java.io.IOException;
 import java.net.URL;
 
 public abstract class Obstaculo implements ObjetoJogo {
-    private final  BufferedImage imagemObstaculo;
+    private final BufferedImage imagemObstaculo;
     private double posicaoX, posicaoY;
     private final double velocidade;
     private final int largura, altura;
-
 
     public Obstaculo(double posicaoX, double posicaoY, double velocidade, int largura, int altura, String caminhoImagem) {
         this.posicaoX = posicaoX;
@@ -25,16 +24,16 @@ public abstract class Obstaculo implements ObjetoJogo {
     }
 
     private BufferedImage carregarImagem(String caminho) {
-        URL recurso = getClass().getResource(caminho);
-        if (recurso == null) {
-            System.out.println("Imagem não encontrada: " + caminho);
-            return null;
-        }
         try {
-            return ImageIO.read(recurso);
+            BufferedImage imagem = ImageIO.read(getClass().getResource(caminho));
+
+            if (imagem == null) {
+                throw new IllegalArgumentException("Imagem não encontrada: " + caminho);
+            }
+            return imagem;
+
         } catch (IOException e) {
-            System.out.println("Erro na leitura da imagem: " + caminho);
-            return null;
+            throw new RuntimeException("Erro ao carregar imagem: " + caminho, e);
         }
     }
 
@@ -56,6 +55,5 @@ public abstract class Obstaculo implements ObjetoJogo {
     public void mover() {
         posicaoY += velocidade;
     }
-
 
 }

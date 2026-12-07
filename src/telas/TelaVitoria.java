@@ -20,7 +20,7 @@ public class TelaVitoria {
     }
 
     public void desenhar(Graphics2D g, int larguraTela, int alturaTela, int pontuacao) {
-        g.setPaint(COR_FUNDO_VITORIA);
+        g.setColor(COR_FUNDO_VITORIA);
         g.fillRect(0, 0, larguraTela, alturaTela);
 
         g.setColor(Color.WHITE);
@@ -32,7 +32,6 @@ public class TelaVitoria {
                 larguraTela / 2, TITULO_Y + DISTANCIA_ENTRE_ELEMENTOS);
 
         botaoMenu.desenhar(g);
-
     }
 
     public boolean clicouMenu(int mouseX, int mouseY) {

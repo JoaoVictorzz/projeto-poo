@@ -24,6 +24,13 @@ public class TelaFimDeJogo {
         botaoMenu = new Botao(xBotao, yBotao + DISTANCIA_ENTRE_ELEMENTOS, BOTAO_LARGURA, BOTAO_ALTURA, "MENU");
     }
 
+    /**
+     * Desenha a tela de fim de jogo.
+     * @param g desenha
+     * @param largura largura da tela
+     * @param altura altura da tela
+     * @param pontuacao pontuacao atual do jogo
+     */
     public void desenhar(Graphics2D g, int largura,
                          int altura, int pontuacao) {
         g.setColor(COR_FUNDO_FIM_DE_JOGO);
@@ -43,10 +50,22 @@ public class TelaFimDeJogo {
         botaoMenu.desenhar(g);
     }
 
+    /**
+     * Verifica se o botão reiniciar foi clicado
+     * @param mouseX coordenada x do mouse
+     * @param mouseY coordenada y do mouse
+     * @return true se clicou, false se não detectou clique
+     */
     public boolean clicouReiniciar(int mouseX, int mouseY) {
         return botaoReiniciar.detectarClique(mouseX, mouseY);
     }
 
+    /**
+     * Verifica se o botão menu foi clicado
+     * @param mouseX coordenada x do mouse
+     * @param mouseY coordenada y do mouse
+     * @return true se clicou, false se não detectou clique
+     */
     public boolean clicouMenu(int mouseX, int mouseY) {
         return botaoMenu.detectarClique(mouseX, mouseY);
     }

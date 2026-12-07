@@ -4,9 +4,10 @@ import jogo.entidades.Nave;
 
 import java.awt.*;
 
-public class PowerUpEscudo extends  PowerUp{
+public class PowerUpEscudo extends PowerUp {
     private static final int LARGURA = 50;
     private static final int ALTURA = 50;
+    private static final Color COR = new Color(210, 210, 220);
     private static final String CAMINHO_IMAGEM = "/imagensPowerups/Escudo.png";
 
     public PowerUpEscudo(double posicaoX, double posicaoY) {
@@ -14,13 +15,13 @@ public class PowerUpEscudo extends  PowerUp{
     }
 
     @Override
-    public void aplicarEfeito(Nave nave){
+    public void aplicarEfeito(Nave nave) {
         nave.ativarEscudo();
     }
 
     @Override
     public void coletar(Nave nave) {
-        if(!nave.isEscudoAtivo()) {
+        if (!nave.isEscudoAtivo()) {
             aplicarEfeito(nave);
             this.ativo = false;
         }
@@ -32,8 +33,8 @@ public class PowerUpEscudo extends  PowerUp{
     }
 
     @Override
-    public Color getCor(){
-        return new Color(210,210,220);
+    public Color getCor() {
+        return COR;
     }
 
 }
