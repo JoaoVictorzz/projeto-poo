@@ -11,8 +11,11 @@ public class GerenciadorRanking {
     private static final String CAMINHO_ARQUIVO = "dados/ranking.txt";
     private static final int TAMANHO_MAXIMO = 5;
 
-    //Lê as pontuações salvas, da maior para a menor ordem em que foram gravadas.
-    //Se o arquivo não existir ou falhar, devolve uma lista vazia (ou parcial), sem derrubar o jogo.
+    /**
+     * Lê as pontuações salvas no arquivo.
+     * Se o arquivo não existir ou ocorrer uma falha de leitura,
+     * retorna uma lista vazia ou com os valores válidos já lidos.
+     */
     public List<Integer> carregar() {
         List<Integer> lista = new ArrayList<>();
         Path caminho = Path.of(CAMINHO_ARQUIVO);
@@ -37,14 +40,18 @@ public class GerenciadorRanking {
         return lista;
     }
 
-    //Grava uma pontuação por linha. Devolve false se falhar, para o jogo avisar o jogador.
+    /**
+     * Grava uma pontuação por linha. Devolve false se falhar, para o jogo avisar o jogador.
+     *
+     * @param pontuacoes pontuacoes salvas na lista.
+     * @return true se a gravação for bem-sucedida; false caso contrário
+     */
     public boolean salvar(List<Integer> pontuacoes) {
         Path caminho = Path.of(CAMINHO_ARQUIVO);
         List<String> linhas = new ArrayList<>();
         for (int pontuacao : pontuacoes) {
             linhas.add(String.valueOf(pontuacao));
         }
-
         try {
             Files.createDirectories(caminho.getParent());
             Files.write(caminho, linhas);
@@ -55,8 +62,12 @@ public class GerenciadorRanking {
         }
     }
 
-    //Insere a pontuação, ordena da maior para a menor, mantém só as melhores e salva.
-    //Devolve false se não conseguiu salvar.
+    /**
+     * Insere a pontuação, ordena da maior para a menor, mantém só as melhores e salva.
+     * Devolve false se não conseguiu salvar.
+     * @param pontuacao pontuacao que será registrada.
+     * @return true se a gravação for bem-sucedida; false caso contrário.
+     */
     public boolean registrar(int pontuacao) {
         List<Integer> lista = carregar();
         lista.add(pontuacao);

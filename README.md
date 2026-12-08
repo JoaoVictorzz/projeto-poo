@@ -123,9 +123,12 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   │   │   ├── EstadosDoJogo.java
 │   │   │   ├── FabricaInimigos.java
 │   │   │   ├── FabricaObstaculo.java
+│   │   │   ├── FabricaPowerUp.java
 │   │   │   └── MensagemPowerUp.java
-│   │   └── persistencia/
-│   │       └── GerenciadorRanking.java
+│   │   ├── persistencia/
+│   │   │   └── GerenciadorRanking.java
+│   │   └── util/
+│   │       └── CarregadorImagem.java
 │   └── telas/
 │       ├── TelaInicial.java
 │       ├── TelaPausa.java
@@ -160,7 +163,8 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 - jogo.persistencia: leitura e gravação do ranking em arquivo de texto.
 - dados: pasta com o arquivo `ranking.txt`, usado pela persistência.
 - recursos: imagens utilizadas pelo jogo.
-- - capturas-de-tela: imagens da interface do jogo, usadas neste README.
+- capturas-de-tela: imagens da interface do jogo, usadas neste README.
+- jogo.util: classes utilitárias de apoio.
 
 ## Decisões de orientação a objetos
 
@@ -171,7 +175,8 @@ O desenvolvimento utiliza conceitos fundamentais de Programação Orientada a Ob
 - Polimorfismo: utilização de referências às classes-base para trabalhar com diferentes tipos de inimigos, obstáculos e power-ups.
 - Encapsulamento: proteção dos atributos das classes e controle de acesso por meio de métodos.
 - Interfaces: utilização de "ObjetoJogo" para estabelecer comportamentos comuns entre diferentes entidades.
-- Padrão Factory: utilização de "FabricaInimigos" e "FabricaObstaculo" para centralizar a criação de objetos.
+- Padrão Factory: utilização de "FabricaInimigos", "FabricaObstaculo" e "FabricaPowerUp" para centralizar a criação de objetos.
+- Reutilização e responsabilidade única: a classe "CarregadorImagem", do pacote "jogo.util", centraliza o carregamento das imagens, evitando código repetido nas entidades, telas e no cenário.
 
 ## Persistência de dados
 

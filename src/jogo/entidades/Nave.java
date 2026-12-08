@@ -17,7 +17,6 @@ public class Nave implements ObjetoJogo {
     private static final float OPACIDADE_ESCUDO = 0.6f;
     private static final int DURACAO_VELOCIDADE_QUADROS = 480;
     private static final int DURACAO_ESCUDO_QUADROS = 600;
-
     private final BufferedImage imagemNave;
     private final BufferedImage imagemEscudo;
     private double posicaoX, posicaoY;
