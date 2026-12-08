@@ -26,8 +26,6 @@ public class TelaInicial {
     private final Botao botaoSair;
     private final Botao botaoControles;
     private final BufferedImage imagemFundo;
-    private final int xBotao;
-    private final int yBotao;
     private final int larguraTela;
     private final int alturaTela;
 
@@ -36,8 +34,8 @@ public class TelaInicial {
         this.alturaTela = alturaTela;
         imagemFundo = CarregadorImagem.carregar(CAMINHO_IMAGEM_FUNDO);
         imagemMouse = CarregadorImagem.carregar(CAMINHO_IMAGEM_MOUSE);
-        xBotao = (larguraTela - BOTAO_LARGURA) / 2;
-        yBotao = (alturaTela - BOTAO_ALTURA) / 2;
+        int xBotao = (larguraTela - BOTAO_LARGURA) / 2;
+        int yBotao = (alturaTela - BOTAO_ALTURA) / 2;
         botaoJogar = new Botao(xBotao, yBotao, BOTAO_LARGURA, BOTAO_ALTURA, "JOGAR");
         botaoSair = new Botao(xBotao, yBotao + DISTANCIA_ENTRE_ELEMENTOS, BOTAO_LARGURA, BOTAO_ALTURA, "SAIR");
         botaoControles = new Botao(xBotao, yBotao + DISTANCIA_ENTRE_ELEMENTOS * 2, BOTAO_LARGURA, BOTAO_ALTURA, "CONTROLES");

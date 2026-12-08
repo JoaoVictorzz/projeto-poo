@@ -70,13 +70,13 @@ O jogo possui duas fases, com dificuldade progressiva, e termina com a vitória 
 
 ### Execução pelo JAR
 
-O repositório inclui o arquivo executável `space-survivor.jar`, com as dependências e as imagens incluídas.
+O repositório inclui o arquivo executável `projeto-poo.jar`, com as dependências e as imagens incluídas. É necessário ter o Java 21 ou superior instalado.
 
 1. Mantenha a pasta `dados/` na mesma pasta do arquivo `.jar` (já é assim na raiz do repositório).
 2. Abra o terminal nessa pasta.
 3. Execute:
 
-   java -jar space-survivor.jar
+   java -jar projeto-poo.jar
 
 Importante: execute o comando a partir da pasta que contém `dados/`, caso contrário o ranking não será encontrado.
 
@@ -94,8 +94,9 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   ├── cenario/
 │   │   └── Cenario.java
 │   ├── jogo/
-│   │   ├── JogoProjeto.java
+│   │   ├── SpaceSurvivor.java
 │   │   ├── entidades/
+│   │   │   ├── MensagemPowerUp.java
 │   │   │   ├── Nave.java
 │   │   │   ├── ObjetoJogo.java
 │   │   │   ├── Particula.java
@@ -123,8 +124,7 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   │   │   ├── EstadosDoJogo.java
 │   │   │   ├── FabricaInimigos.java
 │   │   │   ├── FabricaObstaculo.java
-│   │   │   ├── FabricaPowerUp.java
-│   │   │   └── MensagemPowerUp.java
+│   │   │   └── FabricaPowerUp.java
 │   │   ├── persistencia/
 │   │   │   └── GerenciadorRanking.java
 │   │   └── util/
@@ -135,7 +135,7 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │       ├── TelaFimDeJogo.java
 │       ├── TelaFase1Concluida.java
 │       ├── TelaVitoria.java
-│       └── UtilidadesTela.java
+│       └── UtilidadesTelas.java
 ├── recursos/
 │   └── (imagens do jogo)
 ├── dados/
@@ -145,7 +145,7 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   ├── jogo.png
 │   ├── pausa.png
 │   └── fim.png
-├── space-survivor.jar
+├── projeto-poo.jar
 └── README.md
 ```
 
@@ -183,6 +183,7 @@ O desenvolvimento utiliza conceitos fundamentais de Programação Orientada a Ob
 O ranking das 5 melhores pontuações é salvo em `dados/ranking.txt`, com uma pontuação por linha.
 
 - A pontuação é gravada ao fim de cada partida, em caso de derrota ou de vitória.
+- Logo depois de gravar, o arquivo é lido de novo e as 5 melhores pontuações aparecem na tela de fim de jogo e na tela de vitória, com a pontuação da partida destacada em amarelo.
 - Se o arquivo ou a pasta não existirem, são criados automaticamente.
 - Linhas inválidas no arquivo são ignoradas.
 

@@ -101,9 +101,14 @@ public class Nave implements ObjetoJogo {
         }
     }
 
+    //Retorna true se a nave já está com o máximo de vidas.
+    public boolean isVidaCheia() {
+        return vida >= VIDA_INICIAL;
+    }
+
     //Recupera uma vida, sem passar do máximo inicial.
     public void ganharVida() {
-        if (vida < VIDA_INICIAL) {
+        if (!isVidaCheia()) {
             vida += 1;
         }
     }

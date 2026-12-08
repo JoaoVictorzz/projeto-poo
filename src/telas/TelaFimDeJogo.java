@@ -4,12 +4,14 @@ package telas;
 import jogo.mecanicas.Botao;
 
 import java.awt.*;
+import java.util.List;
 
 public class TelaFimDeJogo {
     private static final int BOTAO_LARGURA = 160;
     private static final int BOTAO_ALTURA = 50;
     private static final int TITULO_Y = 200;
     private static final int DISTANCIA_ENTRE_ELEMENTOS = 100;
+    private static final int DISTANCIA_RANKING_DO_CENTRO = 400;
     private static final Color COR_TITULO = new Color(120, 10, 10);
     private static final Color COR_FUNDO_FIM_DE_JOGO = new Color(10, 10, 15);
     private float opacidade = 0.0f;
@@ -25,15 +27,16 @@ public class TelaFimDeJogo {
     }
 
     /**
-     * Desenha a tela de fim de jogo.
+     * Desenha a tela de fim de jogo, com a pontuação da partida, os botões e, à direita, o ranking salvo.
      *
      * @param g         desenha
      * @param largura   largura da tela
      * @param altura    altura da tela
      * @param pontuacao pontuacao atual do jogo
+     * @param ranking   melhores pontuações salvas, da maior para a menor
      */
     public void desenhar(Graphics2D g, int largura,
-                         int altura, int pontuacao) {
+                         int altura, int pontuacao, List<Integer> ranking) {
         g.setColor(COR_FUNDO_FIM_DE_JOGO);
         g.fillRect(0, 0, largura, altura);
 
@@ -49,6 +52,9 @@ public class TelaFimDeJogo {
 
         botaoReiniciar.desenhar(g);
         botaoMenu.desenhar(g);
+
+        UtilidadesTelas.desenharRanking(g, ranking, pontuacao,
+                largura / 2 + DISTANCIA_RANKING_DO_CENTRO, TITULO_Y + DISTANCIA_ENTRE_ELEMENTOS);
     }
 
     /**

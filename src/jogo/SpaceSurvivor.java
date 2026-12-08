@@ -2,6 +2,7 @@ package jogo;
 
 import base.Jogo;
 import cenario.Cenario;
+import jogo.entidades.MensagemPowerUp;
 import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
 import jogo.entidades.Particula;
@@ -72,6 +73,7 @@ public class SpaceSurvivor extends Jogo {
     private long instanteUltimoDanoRecebidoPorColisao = 0;
     private long instanteUltimoDisparo = 0;
     private boolean falhaAoSalvarRanking;
+    private List<Integer> ranking = new ArrayList<>();
 
     //Entidades
     private final List<Projetil> projeteisJogador = new ArrayList<>();
@@ -81,6 +83,12 @@ public class SpaceSurvivor extends Jogo {
     private final List<MensagemPowerUp> mensagens = new ArrayList<>();
     private final List<Particula> particulas = new ArrayList<>();
 
+    /**
+     * Cria as telas, o cenário e a nave assim que o tamanho da janela é conhecido.
+     *
+     * @param largura largura da área de jogo
+     * @param altura  altura da área de jogo
+     */
     @Override
     public void inicializar(int largura, int altura) {
         super.inicializar(largura, altura);
@@ -93,6 +101,12 @@ public class SpaceSurvivor extends Jogo {
         nave = criarNaveNoCentro();
     }
 
+    /**
+     * Executado a cada quadro. Na transição e no fim de jogo só avança o efeito de opacidade;
+     * durante a partida move a nave, os tiros, os inimigos, os power-ups e os obstáculos,
+     * trata as colisões, verifica fim de jogo, vitória e troca de fase, e cria novos inimigos
+     * e obstáculos conforme a dificuldade.
+     */
     @Override
     public void atualizar() {
 
@@ -194,6 +208,12 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Desenha o quadro atual: a tela inicial (com o escurecimento da transição) ou,
+     * durante a partida, o cenário, a nave, as entidades, o HUD e a tela do estado atual.
+     *
+     * @param g contexto gráfico onde o jogo é desenhado
+     */
     @Override
     public void desenhar(Graphics2D g) {
 
@@ -222,6 +242,12 @@ public class SpaceSurvivor extends Jogo {
         desenharTelasDeEstado(g);
     }
 
+    /**
+     * Desenha tudo o que se move na partida: partículas, tiros, inimigos, obstáculos,
+     * power-ups e as mensagens dos power-ups.
+     *
+     * @param g contexto gráfico onde as entidades são desenhadas
+     */
     private void desenharEntidades(Graphics2D g) {
         for (Particula particula : particulas) {
             particula.desenhar(g);
@@ -250,6 +276,11 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Desenha a pontuação, as vidas e o botão de pausa durante a partida.
+     *
+     * @param g contexto gráfico onde o HUD é desenhado
+     */
     private void desenharHud(Graphics2D g) {
         g.setColor(Color.WHITE);
         g.setFont(FONTE_HUD);
@@ -258,8 +289,12 @@ public class SpaceSurvivor extends Jogo {
         botaoPausar.desenhar(g);
     }
 
+    /**
+     * Desenha por cima do jogo a tela do estado atual (pausa, fase concluída, vitória ou fim de jogo).
+     *
+     * @param g contexto gráfico onde a tela é desenhada
+     */
     private void desenharTelasDeEstado(Graphics2D g) {
-
         if (estado == EstadosDoJogo.PAUSADO) {
             telaPausa.desenhar(g, getLargura(), getAltura(), pontuacao);
             return;
@@ -271,7 +306,7 @@ public class SpaceSurvivor extends Jogo {
         }
 
         if (estado == EstadosDoJogo.VITORIA) {
-            telaVitoria.desenhar(g, getLargura(), getAltura(), pontuacao);
+            telaVitoria.desenhar(g, getLargura(), getAltura(), pontuacao, ranking);
             desenharAvisoFalhaRanking(g);
             return;
         }
@@ -280,28 +315,48 @@ public class SpaceSurvivor extends Jogo {
             Composite compositeOriginal = g.getComposite();
 
             g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, telaFimDeJogo.getOpacidade()));
-            telaFimDeJogo.desenhar(g, getLargura(), getAltura(), pontuacao);
+            telaFimDeJogo.desenhar(g, getLargura(), getAltura(), pontuacao, ranking);
             desenharAvisoFalhaRanking(g);
 
             g.setComposite(compositeOriginal);
         }
     }
 
+    /**
+     * Repassa a tecla pressionada para os controles de movimento.
+     *
+     * @param e evento da tecla pressionada
+     */
     @Override
     public void teclaPressionada(KeyEvent e) {
         controles.teclaPressionada(e);
     }
 
+    /**
+     * Repassa a tecla liberada para os controles de movimento.
+     *
+     * @param e evento da tecla liberada
+     */
     @Override
     public void teclaLiberada(KeyEvent e) {
         controles.teclaLiberada(e);
     }
 
+    /**
+     * Guarda a posição do mouse, usada para apontar a nave.
+     *
+     * @param evento evento de movimento do mouse
+     */
     @Override
     public void mouseMovido(MouseEvent evento) {
         controles.atualizarPosicaoMouse(evento);
     }
 
+    /**
+     * Encaminha o clique para o método que trata a tela do estado atual.
+     *
+     * @param evento evento do clique do mouse
+     */
     @Override
     public void mousePressionado(MouseEvent evento) {
 
@@ -322,6 +377,7 @@ public class SpaceSurvivor extends Jogo {
 
         if (estado == EstadosDoJogo.JOGO_EM_ANDAMENTO) {
             cliqueJogoEmAndamento(evento);
+            return;
         }
 
         if (estado == EstadosDoJogo.FASE_CONCLUIDA1) {
@@ -331,16 +387,14 @@ public class SpaceSurvivor extends Jogo {
 
         if (estado == EstadosDoJogo.VITORIA) {
             cliqueNaVitoria(evento);
-            return;
-        }
-
-        long agora = System.nanoTime();
-        if (estado == EstadosDoJogo.JOGO_EM_ANDAMENTO && evento.getButton() == MouseEvent.BUTTON1 && agora - instanteUltimoDisparo > COOLDOWN_TIRO_NAVE) {
-            adicionarProjetilJogador();
-            instanteUltimoDisparo = agora;
         }
     }
 
+    /**
+     * No menu: inicia a transição para o jogo, fecha o jogo ou mostra/esconde os controles.
+     *
+     * @param evento evento do clique do mouse
+     */
     private void cliqueNoMenu(MouseEvent evento) {
         if (telaInicial.clicouJogar(evento.getX(), evento.getY())) {
             telaInicial.reiniciarOpacidade();
@@ -352,6 +406,11 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Na pausa: continua a partida ou volta ao menu.
+     *
+     * @param evento evento do clique do mouse
+     */
     private void cliqueNaPausa(MouseEvent evento) {
         if (telaPausa.clicouContinuar(evento.getX(), evento.getY())) {
             estado = EstadosDoJogo.JOGO_EM_ANDAMENTO;
@@ -360,6 +419,11 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * No fim de jogo: recomeça a partida do zero ou volta ao menu.
+     *
+     * @param evento evento do clique do mouse
+     */
     private void cliqueNoFimDeJogo(MouseEvent evento) {
         if (telaFimDeJogo.clicouReiniciar(evento.getX(), evento.getY())) {
             reiniciar();
@@ -369,12 +433,30 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Durante a partida: clicar no botão pausa o jogo; clicar com o botão esquerdo
+     * em qualquer outro lugar atira, respeitando o intervalo entre tiros.
+     *
+     * @param evento evento do clique do mouse
+     */
     private void cliqueJogoEmAndamento(MouseEvent evento) {
         if (botaoPausar.detectarClique(evento.getX(), evento.getY())) {
             estado = EstadosDoJogo.PAUSADO;
+            return;
+        }
+
+        long agora = System.nanoTime();
+        if (evento.getButton() == MouseEvent.BUTTON1 && agora - instanteUltimoDisparo > COOLDOWN_TIRO_NAVE) {
+            adicionarProjetilJogador();
+            instanteUltimoDisparo = agora;
         }
     }
 
+    /**
+     * Na tela de fase concluída: começa a fase 2.
+     *
+     * @param evento evento do clique do mouse
+     */
     private void cliqueFase1Concluida(MouseEvent evento) {
         if (telaFase1Concluida.clicouContinuar(evento.getX(), evento.getY())) {
             avancarFase2();
@@ -382,17 +464,22 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Na tela de vitória: volta ao menu.
+     *
+     * @param evento evento do clique do mouse
+     */
     private void cliqueNaVitoria(MouseEvent evento) {
         if (telaVitoria.clicouMenu(evento.getX(), evento.getY())) {
             voltarAoMenu();
         }
     }
 
-    //Move a nave em 4 direções:
-    //cima {x = 0, y = -1}
-    //baixo {x = 0, y = 1}
-    //direita {x = 1, y = 0}
-    //esquerda {x = -1, y = 0}
+    /**
+     * Move a nave conforme as teclas pressionadas, em 4 direções:
+     * cima (x = 0, y = -1), baixo (x = 0, y = 1),
+     * direita (x = 1, y = 0) e esquerda (x = -1, y = 0).
+     */
     private void moverNave() {
         if (controles.isCima()) {
             nave.mover(0, -1, getLargura(), getAltura());
@@ -408,15 +495,18 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
-    //Adiciona um projetil à lista de projéteis do jogador,
-    //acionado pelo botão esquerdo do mouse.
+    /**
+     * Cria um projétil na ponta da nave, apontado para a mesma direção dela.
+     */
     private void adicionarProjetilJogador() {
         projeteisJogador.add(new Projetil(nave.getPontaX(), nave.getPontaY(), nave.getAngulo()));
     }
 
-    //Verifica se um dos projéteis atingiu algum inimigo,
-    //se atingiu, inimigo recebe dano(vivo = false) e adiciona a pontuação do inimigo.
-    //O projétil é marcado como colidido.
+    /**
+     * Verifica se algum projétil atingiu um inimigo. Se atingiu, o inimigo recebe dano e o
+     * projétil é marcado como colidido; se o inimigo morrer, soma os pontos, explode e pode
+     * soltar um power-up.
+     */
     private void processarTirosContraInimigos() {
         for (Projetil projetil : projeteisJogador) {
             for (Inimigo inimigo : inimigos) {
@@ -440,6 +530,10 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Solta partículas do centro da nave quando ela é atingida.
+     * São azuis se o escudo estiver ativo e vermelhas/laranjas se não estiver.
+     */
     private void criarParticulasDano() {
         for (int i = 0; i < QUANTIDADE_PARTICULAS_DANO; i++) {
             double angulo = random.nextDouble(0, Math.PI * 2);
@@ -459,11 +553,17 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Cria uma explosão de partículas em cores de fogo no ponto informado.
+     *
+     * @param centroX posição x de onde as partículas saem
+     * @param centroY posição y de onde as partículas saem
+     */
     private void criarParticulasExplosao(double centroX, double centroY) {
         for (int i = 0; i < QUANTIDADE_PARTICULAS_EXPLOSAO; i++) {
             double angulo = random.nextDouble(0, Math.PI * 2);
-            double velocidade = random.nextDouble(3, 9); // Velocidades que as particulas se espalham
-            double tamanho = random.nextDouble(3, 8); // Tamanhos
+            double velocidade = random.nextDouble(3, 9);
+            double tamanho = random.nextDouble(3, 8);
             int vida = random.nextInt(20, 40);
 
             Color cor;
@@ -479,6 +579,9 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
+    /**
+     * Obstáculos não são destruídos, mas bloqueiam os tiros que acertam neles.
+     */
     private void processarTirosContraObstaculos() {
         for (Projetil projetil : projeteisJogador) {
             for (Obstaculo obstaculo : obstaculos) {
@@ -490,7 +593,10 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
-    //Todo inimigo causa dano por colisão, verifica se houve colisão entre a nave e qualquer inimigo.
+    /**
+     * Verifica se a nave encostou em algum inimigo. Todo inimigo causa dano por colisão,
+     * respeitando um intervalo mínimo entre um dano e outro.
+     */
     private void processarColisaoNaveComInimigos() {
         long agora = System.nanoTime();
         for (Inimigo inimigo : inimigos) {
@@ -508,10 +614,14 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
-    private void  processarColisaoNaveComObstaculos() {
+    /**
+     * Encostar num obstáculo tira uma vida da nave, respeitando o mesmo intervalo de dano dos inimigos.
+     */
+    private void processarColisaoNaveComObstaculos() {
         long agora = System.nanoTime();
         for (Obstaculo obstaculo : obstaculos) {
-            if (obstaculo.getRetangulo().intersects(nave.getRetangulo()) && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO) {
+            if (obstaculo.getRetangulo().intersects(nave.getRetangulo())
+                    && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO) {
                 nave.receberDano();
                 criarParticulasDano();
                 instanteUltimoDanoRecebidoPorColisao = agora;
@@ -520,39 +630,59 @@ public class SpaceSurvivor extends Jogo {
         }
     }
 
-    //Remove objetos inativos ou que saíram da tela.
+    /**
+     * Remove da lista os objetos inativos ou que saíram da tela.
+     *
+     * @param lista lista de objetos do jogo que será limpa
+     */
     private void removerObjetosInativos(List<? extends ObjetoJogo> lista) {
         lista.removeIf(objetoJogo -> !objetoJogo.isAtivo() || saiuDaTela(objetoJogo.getRetangulo()));
     }
 
-    //Retorna true se o retângulo passou da tela, considera uma margem adicional (usada para o inimigo
-    //nascer acima da tela sem ser removido).
+    /**
+     * Verifica se o retângulo passou da tela. Considera uma margem adicional, usada para o
+     * inimigo nascer acima da tela sem ser removido.
+     *
+     * @param retangulo área ocupada pelo objeto
+     * @return true se o objeto saiu da tela, false caso contrário
+     */
     private boolean saiuDaTela(Rectangle retangulo) {
-        return retangulo.x + retangulo.width < -MARGEM_FORA_DA_TELA || retangulo.y + retangulo.height < -MARGEM_FORA_DA_TELA || retangulo.x > getLargura() + MARGEM_FORA_DA_TELA || retangulo.y > getAltura() + MARGEM_FORA_DA_TELA;
-
+        return retangulo.x + retangulo.width < -MARGEM_FORA_DA_TELA
+                || retangulo.y + retangulo.height < -MARGEM_FORA_DA_TELA
+                || retangulo.x > getLargura() + MARGEM_FORA_DA_TELA
+                || retangulo.y > getAltura() + MARGEM_FORA_DA_TELA;
     }
 
+    /**
+     * Volta a partida ao início: fase 1, pontuação zerada e nave nova.
+     */
     private void reiniciar() {
         limparDados();
         nave = criarNaveNoCentro();
         pontuacao = 0;
         telaFimDeJogo.reiniciarOpacidade();
         faseAtual = 1;
-        particulas.clear();
         falhaAoSalvarRanking = false;
     }
 
+    /**
+     * Começa a fase 2 mantendo a pontuação, com a tela limpa e a nave recuperada.
+     */
     private void avancarFase2() {
         limparDados();
         nave = criarNaveNoCentro();
         faseAtual = 2;
     }
 
+    /**
+     * Remove tudo o que está na tela e zera os contadores usados durante a partida.
+     */
     private void limparDados() {
         inimigos.clear();
         projeteisJogador.clear();
         powerUps.clear();
         mensagens.clear();
+        particulas.clear();
         framesDesdeUltimoSpawn = 0;
         instanteUltimoDanoRecebidoPorColisao = 0;
         instanteUltimoDisparo = 0;
@@ -560,28 +690,52 @@ public class SpaceSurvivor extends Jogo {
         obstaculos.clear();
     }
 
+    /**
+     * Mostra um aviso em vermelho na tela final se o ranking não pôde ser salvo.
+     *
+     * @param g contexto gráfico onde o aviso é desenhado
+     */
     private void desenharAvisoFalhaRanking(Graphics2D g) {
         if (!falhaAoSalvarRanking) {
             return;
         }
         g.setColor(Color.RED);
         g.setFont(FONTE_AVISO);
-        UtilidadesTelas.desenharTextoCentralizado(g, "Não foi possível salvar o ranking.", getLargura() / 2, getAltura() - MARGEM_AVISO_INFERIOR);
+        UtilidadesTelas.desenharTextoCentralizado(g, "Não foi possível salvar o ranking.",
+                getLargura() / 2, getAltura() - MARGEM_AVISO_INFERIOR);
     }
 
+    /**
+     * Salva a pontuação no ranking e guarda se falhou, para avisar o jogador na tela final.
+     * Depois lê o arquivo de novo, para a tela final mostrar o ranking atualizado.
+     */
     private void registrarPontuacao() {
         falhaAoSalvarRanking = !gerenciadorRanking.registrar(pontuacao);
+        ranking = gerenciadorRanking.carregar();
     }
 
+    /**
+     * Cria uma nave nova posicionada no centro da tela.
+     *
+     * @return a nave criada
+     */
     private Nave criarNaveNoCentro() {
         return new Nave(getLargura() / 2.0, getAltura() / 2.0);
     }
 
+    /**
+     * Reinicia a partida e volta para a tela inicial.
+     */
     private void voltarAoMenu() {
         reiniciar();
         estado = EstadosDoJogo.MENU;
     }
 
+    /**
+     * Cria a explosão de partículas no centro do inimigo que morreu.
+     *
+     * @param inimigo inimigo que acabou de morrer
+     */
     private void explodirInimigo(Inimigo inimigo) {
         Rectangle retangulo = inimigo.getRetangulo();
         criarParticulasExplosao(retangulo.getCenterX(), retangulo.getCenterY());

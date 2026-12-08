@@ -19,12 +19,10 @@ public class PowerUpEscudo extends PowerUp {
         nave.ativarEscudo();
     }
 
+    //Não deixa pegar outro escudo enquanto um ainda está ativo.
     @Override
-    public void coletar(Nave nave) {
-        if (!nave.isEscudoAtivo()) {
-            aplicarEfeito(nave);
-            this.ativo = false;
-        }
+    protected boolean podeSerColetado(Nave nave) {
+        return !nave.isEscudoAtivo();
     }
 
     @Override

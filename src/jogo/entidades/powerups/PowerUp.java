@@ -8,10 +8,10 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public abstract class PowerUp implements ObjetoJogo {
-    protected double posicaoX, posicaoY;
-    protected int largura, altura;
-    protected boolean ativo = true;
     private static final int VELOCIDADE = 5;
+    private double posicaoX, posicaoY;
+    private final int largura, altura;
+    private boolean ativo = true;
     private final BufferedImage imagem;
 
     public PowerUp(double posicaoX, double posicaoY, int largura, int altura, String caminhoImagem) {
@@ -28,9 +28,17 @@ public abstract class PowerUp implements ObjetoJogo {
 
     public abstract Color getCor();
 
+    //Aplica o efeito e some da tela, mas só se a nave puder receber esse power-up.
     public void coletar(Nave nave) {
-        aplicarEfeito(nave);
-        ativo = false;
+        if (podeSerColetado(nave)) {
+            aplicarEfeito(nave);
+            ativo = false;
+        }
+    }
+
+    //Por padrão todo power-up pode ser coletado; as subclasses mudam a regra se precisarem.
+    protected boolean podeSerColetado(Nave nave) {
+        return true;
     }
 
     @Override

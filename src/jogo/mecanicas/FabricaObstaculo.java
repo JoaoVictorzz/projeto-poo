@@ -23,21 +23,25 @@ public class FabricaObstaculo {
      */
     public Obstaculo criarObstaculo(int larguraTela, int faseAtual) {
         if (faseAtual < 2) {
-            double posicaoXAsteroide = random.nextDouble(0, larguraTela - Asteroide.LARGURA);
-            return new Asteroide(posicaoXAsteroide, -Asteroide.ALTURA);
+            return criarAsteroide(larguraTela);
         }
 
         int tipo = sortearTipoObstaculo();
-        if (tipo == 1) {
+        if (tipo == LIXO_ESPACIAL) {
             double posicaoXLixoEspacial = random.nextDouble(0, larguraTela - LixoEspacial.LARGURA);
             return new LixoEspacial(posicaoXLixoEspacial, -LixoEspacial.ALTURA);
         } else {
-            double posicaoXAsteroide = random.nextDouble(0, larguraTela - Asteroide.LARGURA);
-            return new Asteroide(posicaoXAsteroide, -Asteroide.ALTURA);
+            return criarAsteroide(larguraTela);
         }
-
     }
 
+    //Cria um asteroide numa posição horizontal aleatória, logo acima da tela.
+    private Asteroide criarAsteroide(int larguraTela) {
+        double posicaoXAsteroide = random.nextDouble(0, larguraTela - Asteroide.LARGURA);
+        return new Asteroide(posicaoXAsteroide, -Asteroide.ALTURA);
+    }
+
+    //Sorteia o tipo de obstáculo: CHANCE_ASTEROIDE% de ser asteroide, o resto é lixo espacial.
     private int sortearTipoObstaculo() {
         int indice = random.nextInt(TOTAL_SORTEIO);
 

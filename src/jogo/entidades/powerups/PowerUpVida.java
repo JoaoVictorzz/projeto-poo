@@ -19,12 +19,10 @@ public class PowerUpVida extends PowerUp {
         nave.ganharVida();
     }
 
+    //Só pode ser coletado se a nave tiver perdido alguma vida.
     @Override
-    public void coletar(Nave nave) {
-        if (nave.getVida() < 3) {
-            aplicarEfeito(nave);
-            this.ativo = false;
-        }
+    protected boolean podeSerColetado(Nave nave) {
+        return !nave.isVidaCheia();
     }
 
     @Override

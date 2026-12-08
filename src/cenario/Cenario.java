@@ -12,6 +12,15 @@ public class Cenario {
     private static final int TAMANHO_MAXIMO_ESTRELA = 3;
     private static final String CAMINHO_IMAGEM_PLANETA_ROXO = "/imagensPlanetas/planetaRoxo.png";
     private static final String CAMINHO_IMAGEM_PLANETA_AMARELO = "/imagensPlanetas/planetaAmarelo.png";
+    private static final Color COR_FASE_1 = new Color(36, 19, 56);
+    private static final Color COR_FASE_2 = new Color(45, 0, 0);
+    private static final int PLANETA_ROXO_X = 80;
+    private static final int PLANETA_ROXO_Y = 20;
+    private static final int PLANETA_ROXO_TAMANHO = 300;
+    private static final int PLANETA_AMARELO_X = 1200;
+    private static final int PLANETA_AMARELO_Y = -300;
+    private static final int PLANETA_AMARELO_TAMANHO = 700;
+
     private final double[] posicaoEstrelasX = new double[QUANTIDADE_ESTRELAS];
     private final double[] posicaoEstrelasY = new double[QUANTIDADE_ESTRELAS];
     private final int[] tamanhoEstrelas = new int[QUANTIDADE_ESTRELAS];
@@ -35,41 +44,50 @@ public class Cenario {
     }
 
     /**
+     * Desenha o fundo, as estrelas e o planeta da fase atual.
      *
-     * @param g         desenha
+     * @param g         contexto gráfico onde o cenário é desenhado
      * @param largura   largura da tela
      * @param altura    altura da tela
-     * @param faseAtual fase do jogo(o cenário muda em cada fase)
+     * @param faseAtual fase do jogo (o cenário muda em cada fase)
      */
     public void desenhar(Graphics2D g, int largura, int altura, int faseAtual) {
         if (faseAtual == 1) {
-            g.setPaint(new LinearGradientPaint(
-                    0, 0, 0, altura,
-                    new float[]{0f, 0.5f, 1f},
-                    new Color[]{Color.BLACK, new Color(36, 19, 56), Color.BLACK}
-            ));
-            g.fillRect(0, 0, largura, altura);
+            desenharFundo(g, largura, altura, COR_FASE_1);
 
             g.setColor(Color.WHITE);
             desenharEstrelas(g, largura, altura);
 
-            g.drawImage(imagemPlanetaRoxo, 80, 20, 300, 300, null);
+            g.drawImage(imagemPlanetaRoxo, PLANETA_ROXO_X, PLANETA_ROXO_Y,
+                    PLANETA_ROXO_TAMANHO, PLANETA_ROXO_TAMANHO, null);
         } else if (faseAtual == 2) {
-            g.setPaint(new LinearGradientPaint(
-                    0, 0, 0, altura,
-                    new float[]{0f, 0.5f, 1f},
-                    new Color[]{Color.BLACK, new Color(45, 0, 0), Color.BLACK}
-            ));
-            g.fillRect(0, 0, largura, altura);
+            desenharFundo(g, largura, altura, COR_FASE_2);
 
             g.setColor(Color.YELLOW);
             desenharEstrelas(g, largura, altura);
 
-            g.drawImage(imagemPlanetaAmarelo, 1200, -300, 700, 700, null);
+            g.drawImage(imagemPlanetaAmarelo, PLANETA_AMARELO_X, PLANETA_AMARELO_Y,
+                    PLANETA_AMARELO_TAMANHO, PLANETA_AMARELO_TAMANHO, null);
         } else {
             throw new IllegalStateException("Fase inexistente: " + faseAtual);
         }
+    }
 
+    /**
+     * Pinta o fundo com um degradê vertical: preto, a cor da fase no meio, e preto.
+     *
+     * @param g         contexto gráfico onde o fundo é desenhado
+     * @param largura   largura da tela
+     * @param altura    altura da tela
+     * @param corCentro cor do meio do degradê
+     */
+    private void desenharFundo(Graphics2D g, int largura, int altura, Color corCentro) {
+        g.setPaint(new LinearGradientPaint(
+                0, 0, 0, altura,
+                new float[]{0f, 0.5f, 1f},
+                new Color[]{Color.BLACK, corCentro, Color.BLACK}
+        ));
+        g.fillRect(0, 0, largura, altura);
     }
 
     /**
