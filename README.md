@@ -51,14 +51,14 @@ O jogo possui duas fases, com dificuldade progressiva, e termina com a vitória 
 
 ### Requisitos
 
-- Java Development Kit (JDK) 17 ou superior.
+- Java Development Kit (JDK) 21 ou superior.
 - IntelliJ IDEA (apenas para executar pelo código-fonte).
 
 ### Configuração do projeto
 
 1. Clone ou baixe o repositório.
 2. Abra o projeto no IntelliJ IDEA.
-3. Configure o JDK 17 ou superior nas configurações do projeto.
+3. Configure o JDK 21 ou superior nas configurações do projeto.
 4. Certifique-se de que a pasta "src" esteja configurada como Sources Root.
 5. Configure a pasta "recursos" como Resources Root, para que as imagens utilizadas pelo jogo sejam carregadas corretamente.
 
