@@ -1,16 +1,17 @@
 package cenario;
 
-import javax.imageio.ImageIO;
+import jogo.util.CarregadorImagem;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.Random;
-
 
 public class Cenario {
 
     private static final int QUANTIDADE_ESTRELAS = 150;
     private static final int TAMANHO_MAXIMO_ESTRELA = 3;
+    private static final String CAMINHO_IMAGEM_PLANETA_ROXO = "/imagensPlanetas/planetaRoxo.png";
+    private static final String CAMINHO_IMAGEM_PLANETA_AMARELO = "/imagensPlanetas/planetaAmarelo.png";
     private final double[] posicaoEstrelasX = new double[QUANTIDADE_ESTRELAS];
     private final double[] posicaoEstrelasY = new double[QUANTIDADE_ESTRELAS];
     private final int[] tamanhoEstrelas = new int[QUANTIDADE_ESTRELAS];
@@ -29,15 +30,15 @@ public class Cenario {
             tamanhoEstrelas[i] = random.nextInt(TAMANHO_MAXIMO_ESTRELA) + 1;
         }
 
-        imagemPlanetaRoxo = carregarImagem("/imagensPlanetas/planetaRoxo.png");
-        imagemPlanetaAmarelo = carregarImagem("/imagensPlanetas/planetaAmarelo.png");
+        imagemPlanetaRoxo = CarregadorImagem.carregar(CAMINHO_IMAGEM_PLANETA_ROXO);
+        imagemPlanetaAmarelo = CarregadorImagem.carregar(CAMINHO_IMAGEM_PLANETA_AMARELO);
     }
 
     /**
      *
-     * @param g desenha
-     * @param largura largura da tela
-     * @param altura altura da tela
+     * @param g         desenha
+     * @param largura   largura da tela
+     * @param altura    altura da tela
      * @param faseAtual fase do jogo(o cenário muda em cada fase)
      */
     public void desenhar(Graphics2D g, int largura, int altura, int faseAtual) {
@@ -72,29 +73,11 @@ public class Cenario {
     }
 
     /**
-     * Carrega uma imagem a partir de um caminho na pasta recursos do projeto.
-     * @param caminho String que guarda o caminho da imagem
-     * @return retorna a imagem se for encontrada sem erros
-     */
-    private BufferedImage carregarImagem(String caminho) {
-        try {
-            BufferedImage imagem = ImageIO.read(getClass().getResource(caminho));
-
-            if (imagem == null) {
-                throw new IllegalArgumentException("Imagem não encontrada: " + caminho);
-            }
-            return imagem;
-
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao carregar imagem: " + caminho, e);
-        }
-    }
-
-    /**
      * Desenha as estrelas nas posições previamente definidas.
-     * @param g desenha
+     *
+     * @param g       desenha
      * @param largura largura da tela(as estrelas são desenhadas nesse limite)
-     * @param altura altura da tela
+     * @param altura  altura da tela
      */
     private void desenharEstrelas(Graphics2D g, int largura, int altura) {
         for (int i = 0; i < QUANTIDADE_ESTRELAS; i++) {

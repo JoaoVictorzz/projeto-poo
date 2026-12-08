@@ -4,7 +4,7 @@ import jogo.entidades.Nave;
 
 import java.awt.*;
 
-public class PowerUpVelocidade extends PowerUp{
+public class PowerUpVelocidade extends PowerUp {
     private static final int LARGURA = 50;
     private static final int ALTURA = 50;
     private static final String CAMINHO_IMAGEM = "/imagensPowerups/Velocidade.png";
@@ -25,7 +25,7 @@ public class PowerUpVelocidade extends PowerUp{
     }
 
     @Override
-    public Color getCor(){
+    public Color getCor() {
         return COR;
     }
 }

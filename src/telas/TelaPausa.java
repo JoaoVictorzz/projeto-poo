@@ -48,7 +48,7 @@ public class TelaPausa {
         botaoContinuar.desenhar(g);
         botaoMenu.desenhar(g);
         UtilidadesTelas.desenharTextoCentralizado(g, "Pontuação: " + pontuacao,
-                largura / 2,PONTUACAO_Y + painelY);
+                largura / 2, PONTUACAO_Y + painelY);
     }
 
     public boolean clicouContinuar(int mouseX, int mouseY) {

@@ -15,13 +15,13 @@ public class PowerUpVida extends PowerUp {
     }
 
     @Override
-    public void aplicarEfeito(Nave nave){
+    public void aplicarEfeito(Nave nave) {
         nave.ganharVida();
     }
 
     @Override
     public void coletar(Nave nave) {
-        if(nave.getVida() < 3) {
+        if (nave.getVida() < 3) {
             aplicarEfeito(nave);
             this.ativo = false;
         }

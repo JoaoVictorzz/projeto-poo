@@ -9,31 +9,24 @@ public class InimigoKamikaze extends Inimigo {
     public static final int ALTURA = 60;
     private static final int VELOCIDADE = 10;
     private static final int PONTOS = 9;
-    private double rotacao;
+    private static final String CAMINHO_IMAGEM = "/imagensInimigos/inimigoKamikaze.png";
 
     private final Nave alvo;
+    private double rotacao;
 
     public InimigoKamikaze(double posicaoX, double posicaoY, Nave alvo) {
-        super(posicaoX, posicaoY, VELOCIDADE, LARGURA, ALTURA,
-                PONTOS, "/imagensInimigos/inimigoKamikaze.png");
+        super(posicaoX, posicaoY, VELOCIDADE, LARGURA, ALTURA, PONTOS, CAMINHO_IMAGEM);
         this.alvo = alvo;
     }
 
-    //O kamikaze vai seguir a nave
+    // Persegue a nave virando em direção a ela.
     @Override
     public void mover() {
-        this.guiarDirecaoInimigoKamikaze(alvo.getCentroY(), alvo.getCentroX());
-
-        double distanciaX = alvo.getCentroX() - (posicaoX + LARGURA / 2.0);
-        double distanciaY = alvo.getCentroY() - (posicaoY + ALTURA / 2.0);
-        double distancia = Math.hypot(distanciaX, distanciaY);
-
-        if (distancia > 0) {
-            posicaoX += distanciaX / distancia * velocidade;
-            posicaoY += distanciaY / distancia * velocidade;
-        }
+        rotacao = calcularAnguloAte(alvo);
+        seguirNave(alvo);
     }
 
+    //Desenha o kamikaze girado em direção a nave
     @Override
     public void desenhar(Graphics2D g) {
         Graphics2D gCopia = (Graphics2D) g.create();
@@ -42,23 +35,10 @@ public class InimigoKamikaze extends Inimigo {
         gCopia.dispose();
     }
 
-    public void guiarDirecaoInimigoKamikaze(double centroY, double centroX) {
-        rotacao = Math.atan2(centroY - getCentroY(), centroX - getCentroX());
-    }
-
-    //Quando encosta na nave vai tirar uma vida e vai se destruir
+    //Ao encostar na nave, tira uma vida dela e se destrói.
     @Override
     public void atacar(Nave nave) {
         super.atacar(nave);
         receberDano();
     }
-
-    public double getCentroX() {
-        return posicaoX + LARGURA / 2.0;
-    }
-
-    public double getCentroY() {
-        return posicaoY + ALTURA / 2.0;
-    }
-
 }

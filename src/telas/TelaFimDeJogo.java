@@ -26,9 +26,10 @@ public class TelaFimDeJogo {
 
     /**
      * Desenha a tela de fim de jogo.
-     * @param g desenha
-     * @param largura largura da tela
-     * @param altura altura da tela
+     *
+     * @param g         desenha
+     * @param largura   largura da tela
+     * @param altura    altura da tela
      * @param pontuacao pontuacao atual do jogo
      */
     public void desenhar(Graphics2D g, int largura,
@@ -52,6 +53,7 @@ public class TelaFimDeJogo {
 
     /**
      * Verifica se o botão reiniciar foi clicado
+     *
      * @param mouseX coordenada x do mouse
      * @param mouseY coordenada y do mouse
      * @return true se clicou, false se não detectou clique
@@ -62,6 +64,7 @@ public class TelaFimDeJogo {
 
     /**
      * Verifica se o botão menu foi clicado
+     *
      * @param mouseX coordenada x do mouse
      * @param mouseY coordenada y do mouse
      * @return true se clicou, false se não detectou clique

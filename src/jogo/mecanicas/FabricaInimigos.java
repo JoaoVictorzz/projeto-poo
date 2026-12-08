@@ -20,10 +20,11 @@ public class FabricaInimigos {
 
     /**
      * cria um inimigo. Na primeira fase, o inimigo oscilante não pode ser gerado.
+     *
      * @param larguraTela largura da tela.
-     * @param alturaTela altura da tela.
-     * @param nave nave usada onde o método é usado, alguns inimigos percorrem a nave e precisam de sua posição.
-     * @param faseAtual fase atual.
+     * @param alturaTela  altura da tela.
+     * @param nave        nave usada onde o método é usado, alguns inimigos percorrem a nave e precisam de sua posição.
+     * @param faseAtual   fase atual.
      * @return o inimigo criado.
      */
     public Inimigo criarInimigo(int larguraTela, int alturaTela, Nave nave, int faseAtual) {

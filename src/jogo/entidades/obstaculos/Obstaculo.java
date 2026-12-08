@@ -1,12 +1,10 @@
 package jogo.entidades.obstaculos;
 
 import jogo.entidades.ObjetoJogo;
+import jogo.util.CarregadorImagem;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.net.URL;
 
 public abstract class Obstaculo implements ObjetoJogo {
     private final BufferedImage imagemObstaculo;
@@ -20,21 +18,7 @@ public abstract class Obstaculo implements ObjetoJogo {
         this.velocidade = velocidade;
         this.largura = largura;
         this.altura = altura;
-        this.imagemObstaculo = carregarImagem(caminhoImagem);
-    }
-
-    private BufferedImage carregarImagem(String caminho) {
-        try {
-            BufferedImage imagem = ImageIO.read(getClass().getResource(caminho));
-
-            if (imagem == null) {
-                throw new IllegalArgumentException("Imagem não encontrada: " + caminho);
-            }
-            return imagem;
-
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao carregar imagem: " + caminho, e);
-        }
+        this.imagemObstaculo = CarregadorImagem.carregar(caminhoImagem);
     }
 
     @Override

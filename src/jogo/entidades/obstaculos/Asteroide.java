@@ -1,6 +1,6 @@
 package jogo.entidades.obstaculos;
 
-public class Asteroide extends Obstaculo{
+public class Asteroide extends Obstaculo {
     private static final double VELOCIDADE = 5;
     public static final int LARGURA = 140;
     public static final int ALTURA = 140;

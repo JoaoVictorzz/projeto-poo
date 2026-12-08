@@ -1,16 +1,17 @@
 package jogo.entidades.inimigos;
 
-public class InimigoVeloz extends Inimigo{
+public class InimigoVeloz extends Inimigo {
     public static final int LARGURA = 70;
     public static final int ALTURA = 60;
-    public static final int VELOCIDADE = 20;
-    public static final int PONTOS = 7;
-    //Sentido do movimento horizontal: 1 = direita, -1 = esquerda;
+    private static final int VELOCIDADE = 20;
+    private static final int PONTOS = 7;
+    private static final String CAMINHO_IMAGEM = "/imagensInimigos/inimigoVeloz.png";
+    //Sentido do movimento horizontal: 1 = direita, -1 = esquerda.
     private final int direcao;
 
     public InimigoVeloz(double posicaoX, double posicaoY, int direcao) {
         super(posicaoX, posicaoY, VELOCIDADE, LARGURA,
-                ALTURA, PONTOS, "/imagensInimigos/inimigoVeloz.png");
+                ALTURA, PONTOS, CAMINHO_IMAGEM);
         this.direcao = direcao;
     }
 
@@ -19,5 +20,4 @@ public class InimigoVeloz extends Inimigo{
     public void mover() {
         posicaoX += velocidade * direcao;
     }
-
 }

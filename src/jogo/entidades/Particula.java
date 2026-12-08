@@ -2,8 +2,7 @@ package jogo.entidades;
 
 import java.awt.*;
 
-
-public class Particula implements ObjetoJogo{
+public class Particula implements ObjetoJogo {
     private static final double ATRITO = 0.92;
     private double posicaoX, posicaoY;
     private double velocidadeX, velocidadeY;
@@ -12,7 +11,7 @@ public class Particula implements ObjetoJogo{
     private int vidaRestante;
     private final Color cor;
 
-    public Particula(double posicaoX, double posicaoY, double angulo, double velocidade, double tamanho, int vida, Color cor){
+    public Particula(double posicaoX, double posicaoY, double angulo, double velocidade, double tamanho, int vida, Color cor) {
         this.posicaoX = posicaoX;
         this.posicaoY = posicaoY;
         this.velocidadeX = Math.cos(angulo) * velocidade;
@@ -23,7 +22,7 @@ public class Particula implements ObjetoJogo{
         this.cor = cor;
     }
 
-    public void atualizar(){
+    public void atualizar() {
         posicaoX += velocidadeX;
         posicaoY += velocidadeY;
         velocidadeX *= ATRITO;
@@ -32,7 +31,7 @@ public class Particula implements ObjetoJogo{
     }
 
     @Override
-    public void desenhar(Graphics2D g){
+    public void desenhar(Graphics2D g) {
         float proporcaoVida = (float) vidaRestante / vidaMaxima;
         int tamanho = (int) Math.max(1, tamanhoInicial * proporcaoVida);
 
@@ -44,12 +43,12 @@ public class Particula implements ObjetoJogo{
     }
 
     @Override
-    public Rectangle getRetangulo(){
+    public Rectangle getRetangulo() {
         return new Rectangle((int) posicaoX, (int) posicaoY, 1, 1);
     }
 
     @Override
-    public boolean isAtivo(){
+    public boolean isAtivo() {
         return vidaRestante > 0;
     }
 }

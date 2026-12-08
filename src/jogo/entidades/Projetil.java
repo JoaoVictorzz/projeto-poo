@@ -2,7 +2,7 @@ package jogo.entidades;
 
 import java.awt.*;
 
-public class Projetil implements ObjetoJogo{
+public class Projetil implements ObjetoJogo {
     private static final int VELOCIDADE = 27;
     private static final int LARGURA = 8;
     private static final int ALTURA = 8;

@@ -1,56 +1,39 @@
 package jogo.entidades;
 
+import jogo.util.CarregadorImagem;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import javax.imageio.ImageIO;
-import java.io.IOException;
-import java.net.URL;
 
-public class Nave implements ObjetoJogo{
+public class Nave implements ObjetoJogo {
     private static final double VELOCIDADE = 12;
+    private static final double MULTIPLICADOR_VELOCIDADE = 1.3;
     private static final int VIDA_INICIAL = 3;
     private static final int LARGURA = 60;
     private static final int ALTURA = 50;
     private static final String CAMINHO_IMAGEM_NAVE = "/imagemNave/NaveJogador.png";
-    private final BufferedImage imagemNave;
-    private double posicaoX, posicaoY;
-    private int vida;
-    private boolean vivo;
-    private double rotacao;
-    private double velocidadeAtual = VELOCIDADE;
     private static final String CAMINHO_IMAGEM_ESCUDO = "/imagensPowerups/Escudo.png";
     private static final int TAMANHO_ESCUDO = 100;
     private static final float OPACIDADE_ESCUDO = 0.6f;
-    private final BufferedImage imagemEscudo;
-    private int quadrosRestantesVelocidade;
-    private int quadrosRestantesEscudo;
     private static final int DURACAO_VELOCIDADE_QUADROS = 480;
     private static final int DURACAO_ESCUDO_QUADROS = 600;
+
+    private final BufferedImage imagemNave;
+    private final BufferedImage imagemEscudo;
+    private double posicaoX, posicaoY;
+    private int vida;
+    private double rotacao;
+    private double velocidadeAtual = VELOCIDADE;
+    private int quadrosRestantesVelocidade;
+    private int quadrosRestantesEscudo;
     private boolean escudoAtivo = false;
 
     public Nave(double posicaoX, double posicaoY) {
         this.posicaoX = posicaoX;
         this.posicaoY = posicaoY;
         this.vida = VIDA_INICIAL;
-        this.imagemNave = carregarImagem(CAMINHO_IMAGEM_NAVE);
-        this.imagemEscudo = carregarImagem(CAMINHO_IMAGEM_ESCUDO);
-        this.vivo = true;
-    }
-
-    //Lê a imagem escolhida, captura erros que ocorrerem na leitura da imagem.
-    //Devolve null se falhar.
-    private BufferedImage carregarImagem(String caminho) {
-        URL recurso = getClass().getResource(caminho);
-        if (recurso == null) {
-            System.out.println("Imagem não encontrada: " + caminho);
-            return null;
-        }
-        try {
-            return ImageIO.read(recurso);
-        } catch (IOException e) {
-            System.out.println("Erro na leitura da imagem: " + caminho);
-            return null;
-        }
+        this.imagemNave = CarregadorImagem.carregar(CAMINHO_IMAGEM_NAVE);
+        this.imagemEscudo = CarregadorImagem.carregar(CAMINHO_IMAGEM_ESCUDO);
     }
 
     //Desenha a nave girada em relação ao seu centro, depois o escudo (sem girar), se ativo.
@@ -80,7 +63,7 @@ public class Nave implements ObjetoJogo{
 
     @Override
     public boolean isAtivo() {
-        return vivo;
+        return vida > 0;
     }
 
     @Override
@@ -102,6 +85,7 @@ public class Nave implements ObjetoJogo{
     public void guiarDirecaoNave(int mouseX, int mouseY) {
         rotacao = Math.atan2(mouseY - getCentroY(), mouseX - getCentroX());
     }
+
     //Retorna o ângulo atual da nave, usado para posicionar o projétil corretamente.
     public double getAngulo() {
         return rotacao;
@@ -111,40 +95,44 @@ public class Nave implements ObjetoJogo{
         return vida;
     }
 
+    //Tira uma vida, a não ser que o escudo esteja ativo.
     public void receberDano() {
-        if(!escudoAtivo) {
+        if (!escudoAtivo) {
             vida -= 1;
         }
     }
 
-    public void ganharVida(){
+    //Recupera uma vida, sem passar do máximo inicial.
+    public void ganharVida() {
         if (vida < VIDA_INICIAL) {
             vida += 1;
         }
     }
 
+    //Deixa a nave mais rápida por DURACAO_VELOCIDADE_QUADROS quadros.
     public void aumentarVelocidade() {
-        this.velocidadeAtual = VELOCIDADE * 1.3;
+        this.velocidadeAtual = VELOCIDADE * MULTIPLICADOR_VELOCIDADE;
         quadrosRestantesVelocidade = DURACAO_VELOCIDADE_QUADROS;
     }
 
+    //Liga o escudo por DURACAO_ESCUDO_QUADROS quadros.
     public void ativarEscudo() {
         escudoAtivo = true;
         quadrosRestantesEscudo = DURACAO_ESCUDO_QUADROS;
     }
 
+    //Chamado a cada quadro: conta o tempo dos power-ups e os desliga quando acabam.
     public void atualizarPowerUps() {
-
-        if(quadrosRestantesVelocidade > 0) {
+        if (quadrosRestantesVelocidade > 0) {
             quadrosRestantesVelocidade--;
-            if(quadrosRestantesVelocidade == 0) {
+            if (quadrosRestantesVelocidade == 0) {
                 velocidadeAtual = VELOCIDADE;
             }
         }
 
-        if(quadrosRestantesEscudo > 0) {
+        if (quadrosRestantesEscudo > 0) {
             quadrosRestantesEscudo--;
-            if(quadrosRestantesEscudo == 0) {
+            if (quadrosRestantesEscudo == 0) {
                 escudoAtivo = false;
             }
         }

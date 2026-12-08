@@ -2,11 +2,10 @@ package jogo.entidades.powerups;
 
 import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
+import jogo.util.CarregadorImagem;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 public abstract class PowerUp implements ObjetoJogo {
     protected double posicaoX, posicaoY;
@@ -20,21 +19,7 @@ public abstract class PowerUp implements ObjetoJogo {
         this.posicaoY = posicaoY;
         this.largura = largura;
         this.altura = altura;
-        this.imagem = carregarImagem(caminhoImagem);
-    }
-
-    private BufferedImage carregarImagem(String caminho) {
-        try {
-            BufferedImage imagem = ImageIO.read(getClass().getResource(caminho));
-
-            if (imagem == null) {
-                throw new IllegalArgumentException("Imagem não encontrada: " + caminho);
-            }
-            return imagem;
-
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao carregar imagem: " + caminho, e);
-        }
+        this.imagem = CarregadorImagem.carregar(caminhoImagem);
     }
 
     public abstract void aplicarEfeito(Nave nave);

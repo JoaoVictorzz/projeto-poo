@@ -10,8 +10,8 @@ public class Dificuldade {
 
     //Níveis de 0 - 3, determina o nível de dificuldade com base na pontuação.
     private int calcularNivel(int pontuacao) {
-        for(int i = 0; i < LIMITES_DE_NIVEL.length; i++) {
-            if(pontuacao <= LIMITES_DE_NIVEL[i]) {
+        for (int i = 0; i < LIMITES_DE_NIVEL.length; i++) {
+            if (pontuacao <= LIMITES_DE_NIVEL[i]) {
                 return i;
             }
         }

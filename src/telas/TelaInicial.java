@@ -1,11 +1,10 @@
 package telas;
 
 import jogo.mecanicas.Botao;
+import jogo.util.CarregadorImagem;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 
 public class TelaInicial {
     private static final int BOTAO_LARGURA = 200;
@@ -17,6 +16,8 @@ public class TelaInicial {
     private static final int PAINEL_ALTURA = 170;
     private static final int MOUSE_LARGURA = 30;
     private static final int MOUSE_ALTURA = 45;
+    private static final String CAMINHO_IMAGEM_FUNDO = "/imagemTelas/imagemTelaInicial.png";
+    private static final String CAMINHO_IMAGEM_MOUSE = "/imagemTelas/mouseEsquerdo.png";
 
     private float opacidade = 0.0f;
     private boolean mostrarControles = false;
@@ -33,8 +34,8 @@ public class TelaInicial {
     public TelaInicial(int larguraTela, int alturaTela) {
         this.larguraTela = larguraTela;
         this.alturaTela = alturaTela;
-        imagemFundo = carregarImagem("/imagemTelas/imagemTelaInicial.png");
-        imagemMouse = carregarImagem("/imagemTelas/mouseEsquerdo.png");
+        imagemFundo = CarregadorImagem.carregar(CAMINHO_IMAGEM_FUNDO);
+        imagemMouse = CarregadorImagem.carregar(CAMINHO_IMAGEM_MOUSE);
         xBotao = (larguraTela - BOTAO_LARGURA) / 2;
         yBotao = (alturaTela - BOTAO_ALTURA) / 2;
         botaoJogar = new Botao(xBotao, yBotao, BOTAO_LARGURA, BOTAO_ALTURA, "JOGAR");
@@ -85,20 +86,6 @@ public class TelaInicial {
 
     public void alternarControles() {
         mostrarControles = !mostrarControles;
-    }
-
-    private BufferedImage carregarImagem(String caminho) {
-        try {
-            BufferedImage imagem = ImageIO.read(getClass().getResource(caminho));
-
-            if (imagem == null) {
-                throw new IllegalArgumentException("Imagem não encontrada: " + caminho);
-            }
-
-            return imagem;
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao carregar imagem: " + caminho, e);
-        }
     }
 
     public boolean clicouJogar(int mouseX, int mouseY) {

@@ -18,7 +18,6 @@ public final class UtilidadesTelas {
                 opacidade = 1.0f;
             }
         }
-
         return opacidade;
     }
 

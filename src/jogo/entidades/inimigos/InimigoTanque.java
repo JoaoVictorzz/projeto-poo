@@ -9,30 +9,26 @@ public class InimigoTanque extends Inimigo {
     public static final int ALTURA = 90;
     private static final int VELOCIDADE = 8;
     private static final int PONTOS = 15;
-    private int vidas = 3;
-    private double rotacao;
+    private static final int VIDAS_INICIAIS = 3;
+    private static final String CAMINHO_IMAGEM = "/imagensInimigos/inimigoTanque.png";
+
     private final Nave alvo;
+    private double rotacao;
+    private int vidas = VIDAS_INICIAIS;
 
     public InimigoTanque(double posicaoX, double posicaoY, Nave alvo) {
-        super(posicaoX, posicaoY, VELOCIDADE, LARGURA, ALTURA,
-                PONTOS, "/imagensInimigos/inimigoTanque.png");
+        super(posicaoX, posicaoY, VELOCIDADE, LARGURA, ALTURA, PONTOS, CAMINHO_IMAGEM);
         this.alvo = alvo;
     }
 
-    //O kamikaze vai seguir a nave
+    //Persegue a nave lentamente, sempre virado pra ela.
     @Override
     public void mover() {
-        this.guiarDirecaoInimigoTanque(alvo.getCentroY(), alvo.getCentroX());
-
-        double distanciaX = alvo.getCentroX() - (posicaoX + LARGURA / 2.0);
-        double distanciaY = alvo.getCentroY() - (posicaoY + ALTURA / 2.0);
-        double distancia = Math.hypot(distanciaX, distanciaY);
-
-        if (distancia > 0) {
-            posicaoX += distanciaX / distancia * velocidade;
-            posicaoY += distanciaY / distancia * velocidade;
-        }
+        rotacao = calcularAnguloAte(alvo);
+        seguirNave(alvo);
     }
+
+    //Perde uma vida por golpe e só morre quando as vidas acabam.
     @Override
     public void receberDano() {
         vidas--;
@@ -43,33 +39,17 @@ public class InimigoTanque extends Inimigo {
 
     @Override
     public void desenhar(Graphics2D g) {
-        double centroX = posicaoX + LARGURA / 2.0;
-        double centroY = posicaoY + ALTURA / 2.0;
-        double angulo = Math.atan2(alvo.getCentroY()- centroY, alvo.getCentroX()- centroX);
-
         Graphics2D gCopia = (Graphics2D) g.create();
-        gCopia.rotate(angulo - Math.PI/2,centroX,centroY);
-        gCopia.drawImage(imagemInimigo, (int) posicaoX, (int) posicaoY, LARGURA, ALTURA, null);
+        //A imagem foi desenhada com a frente para baixo, por isso o ajuste de -90°.
+        gCopia.rotate(rotacao - Math.PI / 2, getCentroX(), getCentroY());
+        gCopia.drawImage(getImagemInimigo(), (int) posicaoX, (int) posicaoY, LARGURA, ALTURA, null);
         gCopia.dispose();
     }
 
-    public void guiarDirecaoInimigoTanque(double centroY, double centroX) {
-        rotacao = Math.atan2(centroY - getCentroY(), centroX - getCentroX());
-    }
-
-    //Quando encosta na nave vai tirar uma vida e vai se destruir
+    //Ao encostar na nave, tira uma vida dela e também perde uma vida.
     @Override
     public void atacar(Nave nave) {
         super.atacar(nave);
         receberDano();
     }
-
-    public double getCentroX() {
-        return posicaoX + LARGURA / 2.0;
-    }
-
-    public double getCentroY() {
-        return posicaoY + ALTURA / 2.0;
-    }
-
 }

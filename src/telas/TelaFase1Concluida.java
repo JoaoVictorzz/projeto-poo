@@ -19,9 +19,10 @@ public class TelaFase1Concluida {
 
     /**
      * Desenha a tela da fase 1 concluida, com o fundo do jogo escurecido
-     * @param g desenha
-     * @param largura largura da tela
-     * @param altura altura da tela
+     *
+     * @param g         desenha
+     * @param largura   largura da tela
+     * @param altura    altura da tela
      * @param pontuacao pontuacao atual do jogo
      */
     public void desenhar(Graphics2D g, int largura, int altura, int pontuacao) {

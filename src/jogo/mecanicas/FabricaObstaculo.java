@@ -16,8 +16,9 @@ public class FabricaObstaculo {
     /**
      * Cria um obstáculo, se a fase for 1, cria apenas asteróides, se for a fase 2, pode criar
      * também lixo espacial.
+     *
      * @param larguraTela largura da tela
-     * @param faseAtual fase atual do jogo
+     * @param faseAtual   fase atual do jogo
      * @return um obstáculo.
      */
     public Obstaculo criarObstaculo(int larguraTela, int faseAtual) {

@@ -2,11 +2,10 @@ package jogo.entidades.inimigos;
 
 import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
+import jogo.util.CarregadorImagem;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 
 public abstract class Inimigo implements ObjetoJogo {
     protected double posicaoX, posicaoY;
@@ -14,7 +13,7 @@ public abstract class Inimigo implements ObjetoJogo {
     private final int largura, altura;
     private final int pontos;
     private boolean vivo = true;
-    protected final BufferedImage imagemInimigo;
+    private final BufferedImage imagemInimigo;
 
     public Inimigo(double posicaoX, double posicaoY,
                    double velocidade, int largura, int altura,
@@ -25,27 +24,17 @@ public abstract class Inimigo implements ObjetoJogo {
         this.largura = largura;
         this.altura = altura;
         this.pontos = pontos;
-        this.imagemInimigo = carregarImagem(caminhoImagem);
+        this.imagemInimigo = CarregadorImagem.carregar(caminhoImagem);
     }
 
-    //Lê a imagem do InimigoNave, captura erros que ocorrerem na leitura da imagem.
-    //Devolve null se falhar.
-    private BufferedImage carregarImagem(String caminho) {
-        try {
-            return ImageIO.read(getClass().getResource(caminho));
-        } catch (IOException e) {
-            System.out.println("Erro na leitura da imagem: " + caminho);
-            return null;
-        }
-    }
-
+    //Desenha o inimigo sem rotação. Subclasses que giram sobrescrevem este método.
     @Override
     public void desenhar(Graphics2D g) {
         g.drawImage(imagemInimigo, (int) posicaoX, (int) posicaoY, largura, altura, null);
     }
 
+    //Retorna a área ocupada pelo inimigo, usada no teste de colisões.
     @Override
-    //Retorna as medidas de InimigoNave, usado no teste de colisões.
     public Rectangle getRetangulo() {
         return new Rectangle((int) posicaoX, (int) posicaoY, largura, altura);
     }
@@ -55,13 +44,13 @@ public abstract class Inimigo implements ObjetoJogo {
         return vivo;
     }
 
+    //Cada tipo de inimigo define o seu próprio padrão de movimento.
     public abstract void mover();
 
+    //Ataque padrão: tira uma vida da nave ao encostar.
     public void atacar(Nave nave) {
         nave.receberDano();
     }
-
-    ;
 
     //Sinaliza que Inimigo morreu.
     public void receberDano() {
@@ -74,5 +63,31 @@ public abstract class Inimigo implements ObjetoJogo {
 
     public BufferedImage getImagemInimigo() {
         return imagemInimigo;
+    }
+
+    //Retornam a posição x e y do centro do inimigo.
+    public double getCentroX() {
+        return posicaoX + largura / 2.0;
+    }
+
+    public double getCentroY() {
+        return posicaoY + altura / 2.0;
+    }
+
+    //Move o inimigo em linha reta na direção do centro da nave.
+    protected void seguirNave(Nave alvo) {
+        double distanciaX = alvo.getCentroX() - getCentroX();
+        double distanciaY = alvo.getCentroY() - getCentroY();
+        double distancia = Math.hypot(distanciaX, distanciaY);
+
+        if (distancia > 0) {
+            posicaoX += distanciaX / distancia * velocidade;
+            posicaoY += distanciaY / distancia * velocidade;
+        }
+    }
+
+    //Retorna o ângulo que aponta do centro do inimigo para o centro da nave.
+    protected double calcularAnguloAte(Nave alvo) {
+        return Math.atan2(alvo.getCentroY() - getCentroY(), alvo.getCentroX() - getCentroX());
     }
 }

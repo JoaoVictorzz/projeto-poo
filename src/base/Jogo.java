@@ -26,17 +26,24 @@ public abstract class Jogo {
 
     public abstract void desenhar(Graphics2D g);
 
-    public void teclaPressionada(KeyEvent e) {}
+    public void teclaPressionada(KeyEvent e) {
+    }
 
-    public void teclaLiberada(KeyEvent e) {}
+    public void teclaLiberada(KeyEvent e) {
+    }
 
-    public void mousePressionado(MouseEvent e) {}
+    public void mousePressionado(MouseEvent e) {
+    }
 
-    public void mouseLiberado(MouseEvent e) {}
+    public void mouseLiberado(MouseEvent e) {
+    }
 
-    public void mouseMovido(MouseEvent e) {}
+    public void mouseMovido(MouseEvent e) {
+    }
 
-    public void rodaMouseGirada(MouseWheelEvent e) {}
+    public void rodaMouseGirada(MouseWheelEvent e) {
+    }
 
-    public void mouseArrastado(MouseEvent e) {}
+    public void mouseArrastado(MouseEvent e) {
+    }
 }

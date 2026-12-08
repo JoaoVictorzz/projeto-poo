@@ -9,5 +9,4 @@ public interface ObjetoJogo {
 
     boolean isAtivo();
 
-
 }

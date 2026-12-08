@@ -22,7 +22,7 @@ public class MensagemPowerUp implements ObjetoJogo {
     public void atualizar() {
         posicaoY -= VELOCIDADE_SUBIDA;
         opacidade -= VELOCIDADE_SUMIR;
-        if (opacidade < 0){
+        if (opacidade < 0) {
             opacidade = 0;
         }
     }
@@ -43,7 +43,7 @@ public class MensagemPowerUp implements ObjetoJogo {
     }
 
     @Override
-    public boolean isAtivo(){
+    public boolean isAtivo() {
         return opacidade > 0;
     }
 }
