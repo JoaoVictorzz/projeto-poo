@@ -126,8 +126,8 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   │   │   ├── FabricaObstaculo.java
 │   │   │   ├── GeradorParticulas.java
 │   │   │   ├── GerenciadorColisoes.java
-│   │   │   └── GerenciadorPowerUps.java
 │   │   │   ├── GerenciadorFase.java
+│   │   │   ├── GerenciadorPowerUps.java
 │   │   │   ├── GerenciadorSpawn.java
 │   │   │   └── GerenciadorTiros.java
 │   │   ├── persistencia/

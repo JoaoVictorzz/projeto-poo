@@ -24,11 +24,21 @@ public class GerenciadorTiros {
         instanteUltimoDisparo = agora;
     }
 
-    public void mover() { for (Projetil p : projeteis) { p.mover(); } }
+    public void mover() {
+        for (Projetil projetil : projeteis) {
+            projetil.mover();
+        }
+    }
 
-    public void desenhar(Graphics2D g) { for (Projetil p : projeteis) { p.desenhar(g); } }
+    public void desenhar(Graphics2D g) {
+        for (Projetil projetil : projeteis) {
+            projetil.desenhar(g);
+        }
+    }
 
-    public List<Projetil> getProjeteis() { return projeteis; }
+    public List<Projetil> getProjeteis() {
+        return projeteis;
+    }
 
     public void limpar() {
         projeteis.clear();

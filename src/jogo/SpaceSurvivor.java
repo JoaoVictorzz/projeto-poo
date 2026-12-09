@@ -147,7 +147,7 @@ public class SpaceSurvivor extends Jogo {
     }
 
     /**
-     * Pergunta ao GerenciadorFases se a pontuação levou à vitória ou ao fim da fase 1
+     * Pergunta ao GerenciadorFase se a pontuação levou à vitória ou ao fim da fase 1.
      *
      * @return true se o estado do jogo mudou e o quadro deve terminar aqui
      */
@@ -194,6 +194,11 @@ public class SpaceSurvivor extends Jogo {
         desenharTelasDeEstado(g);
     }
 
+    /**
+     * Desenha a tela inicial e, durante a transição, o escurecimento por cima dela.
+     *
+     * @param g contexto gráfico onde o menu é desenhado
+     */
     private void desenharMenu(Graphics2D g) {
         telaInicial.desenhar(g, getLargura(), getAltura());
         if (estado == EstadosDoJogo.TRANSICAO) {
