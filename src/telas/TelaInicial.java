@@ -78,6 +78,15 @@ public class TelaInicial {
         g.drawString("- Atirar", x + 20 + MOUSE_LARGURA + 15, y + 130);
     }
 
+    /** Escurece a tela inicial conforme a opacidade da transição. */
+    public void desenharEscurecimento(Graphics2D g, int largura, int altura) {
+        Composite compositeOriginal = g.getComposite();
+        g.setColor(Color.BLACK);
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacidade));
+        g.fillRect(0, 0, largura, altura);
+        g.setComposite(compositeOriginal);
+    }
+
     public boolean clicouControles(int mouseX, int mouseY) {
         return botaoControles.detectarClique(mouseX, mouseY);
     }

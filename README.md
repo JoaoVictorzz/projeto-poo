@@ -127,6 +127,9 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
 │   │   │   ├── GeradorParticulas.java
 │   │   │   ├── GerenciadorColisoes.java
 │   │   │   └── GerenciadorPowerUps.java
+│   │   │   ├── GerenciadorFase.java
+│   │   │   ├── GerenciadorSpawn.java
+│   │   │   └── GerenciadorTiros.java
 │   │   ├── persistencia/
 │   │   │   └── GerenciadorRanking.java
 │   │   └── util/
@@ -165,6 +168,9 @@ O projeto está organizado em pacotes, separando as responsabilidades de inicial
   - `GerenciadorColisoes`: verifica as colisões (tiro × inimigo, tiro × obstáculo, nave × inimigo, nave × obstáculo) e controla o intervalo de 1 segundo entre um dano e outro.
   - `GerenciadorPowerUps`: sorteia, move e coleta os power-ups e mostra as mensagens de coleta.
   - `GeradorParticulas`: cria, atualiza e desenha as partículas de dano e de explosão.
+  - `GerenciadorFase`: controla a progressão das fases e verifica as condições de conclusão e vitória.
+  - `GerenciadorSpawn`: controla o surgimento de inimigos e obstáculos durante a partida, utilizando as fábricas e a dificuldade atual.
+  - `GerenciadorTiros`: gerencia os projéteis do jogador, incluindo os disparos e sua movimentação.
 - telas: contém as classes responsáveis pelas interfaces e telas apresentadas durante a execução, incluindo o `Hud` (pontuação, vidas e botão de pausa).
 - jogo.persistencia: leitura e gravação do ranking em arquivo de texto.
 - dados: pasta com o arquivo `ranking.txt`, usado pela persistência.
@@ -182,9 +188,8 @@ O desenvolvimento utiliza conceitos fundamentais de Programação Orientada a Ob
 - Encapsulamento: proteção dos atributos das classes e controle de acesso por meio de métodos.
 - Interfaces: utilização de "ObjetoJogo" para estabelecer comportamentos comuns entre diferentes entidades.
 - Padrão Factory: utilização de "FabricaInimigos" e "FabricaObstaculo" para centralizar a criação de objetos.
-- Composição: a classe principal "SpaceSurvivor" delega partes da partida a objetos especializados ("GerenciadorColisoes", "GerenciadorPowerUps", "GeradorParticulas" e "Hud"), em vez de concentrar toda a lógica em uma única classe.
+- Composição: a classe principal "SpaceSurvivor" delega partes da partida a objetos especializados, como "GerenciadorColisoes", "GerenciadorPowerUps", "GeradorParticulas", "GerenciadorSpawn", "GerenciadorTiros", "GerenciadorFase" e "Hud", em vez de concentrar toda a lógica em uma única classe.
 - Reutilização e responsabilidade única: a classe "CarregadorImagem", do pacote "jogo.util", centraliza o carregamento das imagens, evitando código repetido nas entidades, telas e no cenário.
-
 ## Persistência de dados
 
 O ranking das 5 melhores pontuações é salvo em `dados/ranking.txt`, com uma pontuação por linha.
