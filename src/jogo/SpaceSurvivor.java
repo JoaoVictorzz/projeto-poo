@@ -2,14 +2,11 @@ package jogo;
 
 import base.Jogo;
 import cenario.Cenario;
-import jogo.entidades.MensagemPowerUp;
 import jogo.entidades.Nave;
 import jogo.entidades.ObjetoJogo;
-import jogo.entidades.Particula;
 import jogo.entidades.Projetil;
 import jogo.entidades.inimigos.Inimigo;
 import jogo.entidades.obstaculos.Obstaculo;
-import jogo.entidades.powerups.PowerUp;
 import jogo.mecanicas.*;
 import jogo.persistencia.GerenciadorRanking;
 import telas.*;
@@ -30,19 +27,7 @@ public class SpaceSurvivor extends Jogo {
     private static final int PONTUACAO_FASE_2 = 1300;
     private static final int PONTUACAO_VITORIA = 1800;
     private static final int CHANCE_SPAWN_OBSTACULO = 20;
-    private static final int QUANTIDADE_PARTICULAS_DANO = 25;
-    private static final int QUANTIDADE_PARTICULAS_EXPLOSAO = 30;
-    private static final long COOLDOWN_DANO_RECEBIDO = 1_000_000_000L;
     private static final long COOLDOWN_TIRO_NAVE = 500_000_000L;
-    private static final int BOTAO_PAUSAR_X = 70;
-    private static final int BOTAO_PAUSAR_Y = 700;
-    private static final int BOTAO_PAUSAR_LARGURA = 100;
-    private static final int BOTAO_PAUSAR_ALTURA = 40;
-    private static final String TEXTO_BOTAO_PAUSAR = "PAUSAR";
-    private static final Font FONTE_HUD = new Font("Arial", Font.BOLD, 22);
-    private static final int HUD_POSICAO_X = 30;
-    private static final int HUD_PONTUACAO_Y = 40;
-    private static final int HUD_VIDAS_Y = 90;
     private static final float OPACIDADE_MAXIMA_TRANSICAO = 1.0f;
     private static final int LIMITE_SORTEIO_PERCENTUAL = 100;
 
@@ -50,10 +35,11 @@ public class SpaceSurvivor extends Jogo {
     private final Dificuldade dificuldade = new Dificuldade();
     private final FabricaInimigos fabricaInimigos = new FabricaInimigos();
     private final FabricaObstaculo fabricaObstaculo = new FabricaObstaculo();
-    private final FabricaPowerUp fabricaPowerUp = new FabricaPowerUp();
     private final Controles controles = new Controles();
     private final GerenciadorRanking gerenciadorRanking = new GerenciadorRanking();
-    private final Botao botaoPausar = new Botao(BOTAO_PAUSAR_X, BOTAO_PAUSAR_Y, BOTAO_PAUSAR_LARGURA, BOTAO_PAUSAR_ALTURA, TEXTO_BOTAO_PAUSAR);
+    private final GeradorParticulas geradorParticulas = new GeradorParticulas();
+    private final GerenciadorColisoes gerenciadorColisoes = new GerenciadorColisoes(geradorParticulas);
+    private final Hud hud = new Hud();
     private final Random random = new Random();
 
     //Telas e cenário
@@ -63,6 +49,7 @@ public class SpaceSurvivor extends Jogo {
     private TelaFase1Concluida telaFase1Concluida;
     private TelaVitoria telaVitoria;
     private Cenario cenario;
+    private GerenciadorPowerUps gerenciadorPowerUps;
 
     //Estado da partida
     private Nave nave;
@@ -70,7 +57,6 @@ public class SpaceSurvivor extends Jogo {
     private int faseAtual = 1;
     private int pontuacao = 0;
     private int framesDesdeUltimoSpawn = 0;
-    private long instanteUltimoDanoRecebidoPorColisao = 0;
     private long instanteUltimoDisparo = 0;
     private boolean falhaAoSalvarRanking;
     private List<Integer> ranking = new ArrayList<>();
@@ -79,12 +65,9 @@ public class SpaceSurvivor extends Jogo {
     private final List<Projetil> projeteisJogador = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
     private final List<Obstaculo> obstaculos = new ArrayList<>();
-    private final List<PowerUp> powerUps = new ArrayList<>();
-    private final List<MensagemPowerUp> mensagens = new ArrayList<>();
-    private final List<Particula> particulas = new ArrayList<>();
 
     /**
-     * Cria as telas, o cenário e a nave assim que o tamanho da janela é conhecido.
+     * Cria as telas, o cenário, o gerenciador de power-ups e a nave assim que o tamanho da janela é conhecido.
      *
      * @param largura largura da área de jogo
      * @param altura  altura da área de jogo
@@ -98,6 +81,7 @@ public class SpaceSurvivor extends Jogo {
         telaFase1Concluida = new TelaFase1Concluida(getLargura(), getAltura());
         telaVitoria = new TelaVitoria(getLargura(), getAltura());
         cenario = new Cenario();
+        gerenciadorPowerUps = new GerenciadorPowerUps(getAltura());
         nave = criarNaveNoCentro();
     }
 
@@ -141,37 +125,17 @@ public class SpaceSurvivor extends Jogo {
             inimigo.mover();
         }
 
-        for (PowerUp powerUp : powerUps) {
-            powerUp.mover();
-
-            if (powerUp.isAtivo() && powerUp.getRetangulo().intersects(nave.getRetangulo())) {
-                powerUp.coletar(nave);
-                if (!powerUp.isAtivo()) {
-                    Rectangle retangulo = powerUp.getRetangulo();
-                    mensagens.add(new MensagemPowerUp(retangulo.x, retangulo.y, powerUp.getMensagem(), powerUp.getCor()));
-                }
-            }
-        }
+        gerenciadorPowerUps.atualizar(nave);
 
         for (Obstaculo obstaculo : obstaculos) {
             obstaculo.mover();
         }
 
-        for (MensagemPowerUp mensagemPowerUp : mensagens) {
-            mensagemPowerUp.atualizar();
-        }
-        removerObjetosInativos(mensagens);
-
         nave.atualizarPowerUps();
+        geradorParticulas.atualizar();
 
-        for (Particula particula : particulas) {
-            particula.atualizar();
-        }
-
-        removerObjetosInativos(particulas);
-        removerObjetosInativos(powerUps);
-        processarColisaoNaveComInimigos();
-        processarColisaoNaveComObstaculos();
+        gerenciadorColisoes.processarColisaoNaveComInimigos(nave, inimigos);
+        gerenciadorColisoes.processarColisaoNaveComObstaculos(nave, obstaculos);
 
         if (nave.getVida() <= 0) {
             registrarPontuacao();
@@ -179,8 +143,8 @@ public class SpaceSurvivor extends Jogo {
             return;
         }
 
-        processarTirosContraObstaculos();
-        processarTirosContraInimigos();
+        gerenciadorColisoes.processarTirosContraObstaculos(projeteisJogador, obstaculos);
+        recompensarInimigosMortos(gerenciadorColisoes.processarTirosContraInimigos(projeteisJogador, inimigos));
 
         if (pontuacao >= PONTUACAO_VITORIA && faseAtual == 2) {
             registrarPontuacao();
@@ -236,7 +200,7 @@ public class SpaceSurvivor extends Jogo {
         desenharEntidades(g);
 
         if (estado == EstadosDoJogo.JOGO_EM_ANDAMENTO) {
-            desenharHud(g);
+            hud.desenhar(g, pontuacao, nave.getVida());
         }
 
         desenharTelasDeEstado(g);
@@ -249,9 +213,7 @@ public class SpaceSurvivor extends Jogo {
      * @param g contexto gráfico onde as entidades são desenhadas
      */
     private void desenharEntidades(Graphics2D g) {
-        for (Particula particula : particulas) {
-            particula.desenhar(g);
-        }
+        geradorParticulas.desenhar(g);
 
         for (Projetil projetil : projeteisJogador) {
             projetil.desenhar(g);
@@ -267,26 +229,7 @@ public class SpaceSurvivor extends Jogo {
             obstaculo.desenhar(g);
         }
 
-        for (PowerUp powerUp : powerUps) {
-            powerUp.desenhar(g);
-        }
-
-        for (MensagemPowerUp mensagemPowerUp : mensagens) {
-            mensagemPowerUp.desenhar(g);
-        }
-    }
-
-    /**
-     * Desenha a pontuação, as vidas e o botão de pausa durante a partida.
-     *
-     * @param g contexto gráfico onde o HUD é desenhado
-     */
-    private void desenharHud(Graphics2D g) {
-        g.setColor(Color.WHITE);
-        g.setFont(FONTE_HUD);
-        g.drawString("Pontuação: " + pontuacao, HUD_POSICAO_X, HUD_PONTUACAO_Y);
-        g.drawString("Vidas: " + nave.getVida(), HUD_POSICAO_X, HUD_VIDAS_Y);
-        botaoPausar.desenhar(g);
+        gerenciadorPowerUps.desenhar(g);
     }
 
     /**
@@ -440,7 +383,7 @@ public class SpaceSurvivor extends Jogo {
      * @param evento evento do clique do mouse
      */
     private void cliqueJogoEmAndamento(MouseEvent evento) {
-        if (botaoPausar.detectarClique(evento.getX(), evento.getY())) {
+        if (hud.clicouPausar(evento.getX(), evento.getY())) {
             estado = EstadosDoJogo.PAUSADO;
             return;
         }
@@ -503,130 +446,16 @@ public class SpaceSurvivor extends Jogo {
     }
 
     /**
-     * Verifica se algum projétil atingiu um inimigo. Se atingiu, o inimigo recebe dano e o
-     * projétil é marcado como colidido; se o inimigo morrer, soma os pontos, explode e pode
-     * soltar um power-up.
-     */
-    private void processarTirosContraInimigos() {
-        for (Projetil projetil : projeteisJogador) {
-            for (Inimigo inimigo : inimigos) {
-                if (projetil.isAtivo() && projetil.getRetangulo().intersects(inimigo.getRetangulo())) {
-                    if (inimigo.isAtivo()) {
-                        inimigo.receberDano();
-                        if (!inimigo.isAtivo()) {
-                            pontuacao += inimigo.getPontos();
-                            explodirInimigo(inimigo);
-                            Rectangle retangulo = inimigo.getRetangulo();
-                            PowerUp powerUp = fabricaPowerUp.criarPowerUpAleatorio(retangulo.x, retangulo.y);
-                            if (powerUp != null) {
-                                powerUps.add(powerUp);
-                            }
-                        }
-                        projetil.marcarColidiu();
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Solta partículas do centro da nave quando ela é atingida.
-     * São azuis se o escudo estiver ativo e vermelhas/laranjas se não estiver.
-     */
-    private void criarParticulasDano() {
-        for (int i = 0; i < QUANTIDADE_PARTICULAS_DANO; i++) {
-            double angulo = random.nextDouble(0, Math.PI * 2);
-            double velocidade = random.nextDouble(2, 7);
-            double tamanho = random.nextDouble(4, 10);
-            int vida = random.nextInt(25, 45);
-
-            Color cor;
-            if (nave.isEscudoAtivo()) {
-                cor = new Color(120, 200, 255);
-            } else if (random.nextBoolean()) {
-                cor = new Color(255, 70, 40);
-            } else {
-                cor = new Color(255, 170, 40);
-            }
-            particulas.add(new Particula(nave.getCentroX(), nave.getCentroY(), angulo, velocidade, tamanho, vida, cor));
-        }
-    }
-
-    /**
-     * Cria uma explosão de partículas em cores de fogo no ponto informado.
+     * Soma os pontos de cada inimigo morto pelos tiros neste quadro e tenta criar um power-up
+     * no lugar onde ele morreu.
      *
-     * @param centroX posição x de onde as partículas saem
-     * @param centroY posição y de onde as partículas saem
+     * @param mortos inimigos que morreram neste quadro
      */
-    private void criarParticulasExplosao(double centroX, double centroY) {
-        for (int i = 0; i < QUANTIDADE_PARTICULAS_EXPLOSAO; i++) {
-            double angulo = random.nextDouble(0, Math.PI * 2);
-            double velocidade = random.nextDouble(3, 9);
-            double tamanho = random.nextDouble(3, 8);
-            int vida = random.nextInt(20, 40);
-
-            Color cor;
-            int sorteio = random.nextInt(3);
-            if (sorteio == 0) {
-                cor = new Color(255, 255, 200);
-            } else if (sorteio == 1) {
-                cor = new Color(225, 220, 60);
-            } else {
-                cor = new Color(255, 120, 30);
-            }
-            particulas.add(new Particula(centroX, centroY, angulo, velocidade, tamanho, vida, cor));
-        }
-    }
-
-    /**
-     * Obstáculos não são destruídos, mas bloqueiam os tiros que acertam neles.
-     */
-    private void processarTirosContraObstaculos() {
-        for (Projetil projetil : projeteisJogador) {
-            for (Obstaculo obstaculo : obstaculos) {
-                if (projetil.isAtivo() && projetil.getRetangulo().intersects(obstaculo.getRetangulo())) {
-                    projetil.marcarColidiu();
-                    break;
-                }
-            }
-        }
-    }
-
-    /**
-     * Verifica se a nave encostou em algum inimigo. Todo inimigo causa dano por colisão,
-     * respeitando um intervalo mínimo entre um dano e outro.
-     */
-    private void processarColisaoNaveComInimigos() {
-        long agora = System.nanoTime();
-        for (Inimigo inimigo : inimigos) {
-            if (inimigo.getRetangulo().intersects(nave.getRetangulo())
-                    && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO
-                    && inimigo.isAtivo()) {
-                inimigo.atacar(nave);
-                criarParticulasDano();
-                if (!inimigo.isAtivo()) {
-                    explodirInimigo(inimigo);
-                }
-                instanteUltimoDanoRecebidoPorColisao = agora;
-                break;
-            }
-        }
-    }
-
-    /**
-     * Encostar num obstáculo tira uma vida da nave, respeitando o mesmo intervalo de dano dos inimigos.
-     */
-    private void processarColisaoNaveComObstaculos() {
-        long agora = System.nanoTime();
-        for (Obstaculo obstaculo : obstaculos) {
-            if (obstaculo.getRetangulo().intersects(nave.getRetangulo())
-                    && agora - instanteUltimoDanoRecebidoPorColisao > COOLDOWN_DANO_RECEBIDO) {
-                nave.receberDano();
-                criarParticulasDano();
-                instanteUltimoDanoRecebidoPorColisao = agora;
-                break;
-            }
+    private void recompensarInimigosMortos(List<Inimigo> mortos) {
+        for (Inimigo inimigo : mortos) {
+            pontuacao += inimigo.getPontos();
+            Rectangle retangulo = inimigo.getRetangulo();
+            gerenciadorPowerUps.tentarCriar(retangulo.x, retangulo.y);
         }
     }
 
@@ -680,11 +509,10 @@ public class SpaceSurvivor extends Jogo {
     private void limparDados() {
         inimigos.clear();
         projeteisJogador.clear();
-        powerUps.clear();
-        mensagens.clear();
-        particulas.clear();
+        gerenciadorPowerUps.limpar();
+        geradorParticulas.limpar();
         framesDesdeUltimoSpawn = 0;
-        instanteUltimoDanoRecebidoPorColisao = 0;
+        gerenciadorColisoes.reiniciarCooldown();
         instanteUltimoDisparo = 0;
         controles.reiniciar();
         obstaculos.clear();
@@ -729,15 +557,5 @@ public class SpaceSurvivor extends Jogo {
     private void voltarAoMenu() {
         reiniciar();
         estado = EstadosDoJogo.MENU;
-    }
-
-    /**
-     * Cria a explosão de partículas no centro do inimigo que morreu.
-     *
-     * @param inimigo inimigo que acabou de morrer
-     */
-    private void explodirInimigo(Inimigo inimigo) {
-        Rectangle retangulo = inimigo.getRetangulo();
-        criarParticulasExplosao(retangulo.getCenterX(), retangulo.getCenterY());
     }
 }
