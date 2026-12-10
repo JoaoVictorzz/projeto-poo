@@ -9,6 +9,7 @@ import jogo.entidades.obstaculos.Obstaculo;
 import jogo.mecanicas.*;
 import jogo.persistencia.GerenciadorRanking;
 import telas.*;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -79,7 +80,8 @@ public class SpaceSurvivor extends Jogo {
             case TRANSICAO -> atualizarTransicao();
             case FIM_DE_JOGO -> telaFimDeJogo.aumentarOpacidade();
             case JOGO_EM_ANDAMENTO -> atualizarPartida();
-            default -> { } // pausa, fase concluída e vitória não atualizam nada
+            default -> {
+            } // pausa, fase concluída e vitória não atualizam nada
         }
     }
 
@@ -296,7 +298,8 @@ public class SpaceSurvivor extends Jogo {
             case JOGO_EM_ANDAMENTO -> cliqueNoJogoEmAndamento(evento);
             case FASE_CONCLUIDA1 -> cliqueNaFase1Concluida(evento);
             case VITORIA -> cliqueNaVitoria(evento);
-            default -> { } // na transição os cliques são ignorados
+            default -> {
+            } // na transição os cliques são ignorados
         }
     }
 

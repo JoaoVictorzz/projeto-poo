@@ -1,7 +1,6 @@
 package jogo.mecanicas;
 
 public class GerenciadorFase {
-
     private static final int FASE_1 = 1;
     private static final int FASE_2 = 2;
     private static final int PONTUACAO_FASE_2 = 1300;
